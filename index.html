@@ -3,1748 +3,1750 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Odyssey Spark — Kid-Friendly Brainstorm Lab</title>
+  <title>Odyssey Spark — Kid-Friendly OM Brainstorming Lab</title>
+  <!-- Tailwind CSS via CDN (Zero build step needed for GitHub Pages / Vercel) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Playful, legible Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            spark: {
+              bg: '#FFFDF5',
+              yellow: '#FFD93D',
+              orange: '#FF8400',
+              coral: '#FF5E7E',
+              purple: '#7B61FF',
+              teal: '#2EC4B6',
+              blue: '#38BDF8',
+              ink: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --bg: #fff9f0;
-      --card: #ffffff;
-      --ink: #1f2937;
-      --muted: #6b7280;
-      --primary: #ff6b35;
-      --primary-dark: #e85520;
-      --secondary: #2ec4b6;
-      --accent: #ffbf00;
-      --purple: #7c3aed;
-      --pink: #ec4899;
-      --green: #10b981;
-      --border: #f1e4d1;
-      --shadow: 0 8px 24px rgba(31, 41, 55, 0.08);
-      --radius: 20px;
-    }
-
-    * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      font-family: "Trebuchet MS", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top left, #fff3dc 0%, var(--bg) 45%, #eefcf9 100%);
-      color: var(--ink);
-      min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFFDF5;
+      background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      color: #1E293B;
       overflow-x: hidden;
     }
 
-    /* Confetti & Fireworks Canvas */
-    #fx-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
     }
 
-    .app-shell {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 16px 16px 80px;
+    /* Playful 3D tactile button feel */
+    .btn-pop {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-pop:active {
+      transform: translateY(3px) scale(0.97);
     }
 
-    /* Top Header & Mascot */
-    .hero {
-      background: linear-gradient(135deg, #ffffff 0%, #fff6e8 100%);
-      border: 2px solid var(--border);
-      border-radius: 26px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 16px;
-      align-items: center;
-      position: relative;
+    /* Sparky Mascot Animations */
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
     }
-
-    .mascot-wrap {
-      position: relative;
-      width: 92px;
-      height: 92px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.2s ease;
-    }
-    .mascot-wrap:hover { transform: scale(1.06) rotate(-3deg); }
-    .mascot-wrap.bounce { animation: sparkyBounce 0.55s ease; }
-
-    @keyframes sparkyBounce {
+    @keyframes jumpCelebrate {
       0%, 100% { transform: translateY(0) scale(1); }
-      35% { transform: translateY(-12px) scale(1.1); }
-      65% { transform: translateY(2px) scale(0.96); }
+      30% { transform: translateY(-16px) scale(1.08) rotate(-4deg); }
+      60% { transform: translateY(-6px) scale(1.04) rotate(4deg); }
     }
+    @keyframes wiggleAntenna {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+    .sparky-idle { animation: floatIdle 3.2s ease-in-out infinite; }
+    .sparky-jump { animation: jumpCelebrate 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .antenna-wiggle { transform-origin: bottom center; animation: wiggleAntenna 2.4s ease-in-out infinite; }
 
+    /* Floating Cheer Bubbles */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(10px) scale(0.7); }
+      20% { opacity: 1; transform: translateY(-10px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-75px) scale(0.95); }
+    }
     .cheer-bubble {
-      position: absolute;
-      top: -14px;
-      left: 78px;
-      background: var(--purple);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.28);
-      opacity: 0;
-      transform: translateY(8px) scale(0.9);
+      position: fixed;
       pointer-events: none;
-      transition: all 0.28s ease;
-      z-index: 10;
-    }
-    .cheer-bubble.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .hero-title h1 {
-      margin: 0;
-      font-size: clamp(1.4rem, 2.8vw, 2rem);
-      color: var(--primary-dark);
-      letter-spacing: -0.02em;
-    }
-    .hero-subtitle {
-      margin: 4px 0 8px;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
-    .daily-praise {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 0.84rem;
+      z-index: 100;
+      animation: floatUpFade 1.25s ease-out forwards;
+      font-family: 'Fredoka', sans-serif;
       font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid #fde68a;
+      text-shadow: 0 2px 0 rgba(255,255,255,0.9);
     }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
+    /* Confetti Particles */
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
     }
-
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
-      font-family: inherit;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3); }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { background: var(--secondary); color: #fff; box-shadow: 0 4px 12px rgba(46, 196, 182, 0.28); }
-    .btn-secondary:hover { filter: brightness(0.95); }
-    .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.26); }
-    .btn-purple:hover { filter: brightness(0.95); }
-    .btn-soft { background: #f3f4f6; color: var(--ink); }
-    .btn-soft:hover { background: #e5e7eb; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
-    .btn-danger:hover { background: #fecaca; }
-
-    /* Division Selector Bar */
-    .division-bar {
-      margin-top: 14px;
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow);
-    }
-    .division-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .pill {
-      border: 2px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-    .pill:hover { border-color: var(--primary); }
-    .pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 10px rgba(255, 107, 53, 0.25);
-    }
-    .division-tip {
-      font-size: 0.88rem;
-      color: #4b5563;
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      padding: 7px 12px;
-      border-radius: 12px;
-      flex: 1 1 260px;
-    }
-
-    /* Navigation Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin: 16px 0;
-    }
-    .tab-btn {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 10px;
-      font-weight: 800;
-      font-size: 0.94rem;
-      color: var(--ink);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-    .tab-btn:hover { transform: translateY(-2px); border-color: var(--secondary); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--secondary), #1fa89b);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 6px 16px rgba(46, 196, 182, 0.3);
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; animation: fadeIn 0.22s ease; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .card-head h2 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-    .badge-safe { background: #dcfce7; color: #166534; }
-    .badge-creative { background: #ede9fe; color: #5b21b6; }
-    .badge-common { background: #fef3c7; color: #92400e; }
-
-    /* Inputs */
-    input[type="text"], textarea, select {
-      width: 100%;
-      border: 2px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 11px 14px;
-      font-size: 0.96rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    input[type="text"]:focus, textarea:focus, select:focus {
-      border-color: var(--secondary);
-    }
-
-    .idea-form {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .sticky-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .sticky {
-      background: #fffbeb;
-      border: 2px solid #fde68a;
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      position: relative;
-      transition: transform 0.15s ease;
-    }
-    .sticky:hover { transform: translateY(-2px); }
-    .sticky.creative { background: #f5f3ff; border-color: #ddd6fe; }
-    .sticky-text { font-size: 0.96rem; font-weight: 700; line-height: 1.35; word-break: break-word; }
-    .sticky-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .sticky-actions {
-      display: flex;
-      gap: 6px;
-    }
-    .mini-btn {
-      border: none;
-      background: rgba(0, 0, 0, 0.06);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .mini-btn:hover { background: rgba(0, 0, 0, 0.12); }
-
-    .twist-box {
-      background: linear-gradient(135deg, #fdf2f8, #ede9fe);
-      border: 2px dashed #c084fc;
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-top: 12px;
-      display: none;
-    }
-    .twist-box.show { display: block; }
-
-    /* Spontaneous Timer */
-    .spont-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
-    }
-    .prompt-display {
-      background: #fff7ed;
-      border: 2px solid #fed7aa;
-      border-radius: 18px;
-      padding: 18px;
-      margin: 12px 0;
-    }
-    .prompt-display h3 { margin: 0 0 8px; color: #c2410c; font-size: 1.08rem; }
-    .prompt-display p { margin: 0; font-size: 1rem; line-height: 1.5; }
-
-    .timer-box {
-      background: #1f2937;
-      color: #fff;
-      border-radius: 20px;
-      padding: 20px;
-      text-align: center;
-    }
-    .timer-phase {
-      font-size: 0.88rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-    }
-    .timer-clock {
-      font-size: 3.1rem;
-      font-weight: 900;
-      margin: 6px 0 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .timer-clock.warn { color: #fb7185; animation: pulse 0.8s infinite; }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-    .timer-controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
-    .score-logger {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .score-tile {
-      background: #f9fafb;
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      text-align: center;
-    }
-    .score-num { font-size: 1.7rem; font-weight: 900; color: var(--primary-dark); }
-
-    /* Junk-to-Genius Spinner */
-    .reels {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin: 14px 0;
-    }
-    .reel {
-      background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
-      border: 2px solid #99f6e4;
-      border-radius: 18px;
-      padding: 16px 12px;
-      text-align: center;
-    }
-    .reel-label {
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-    }
-    .reel-val {
-      margin-top: 8px;
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #0f766e;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .style-card {
-      background: #fafafa;
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-    }
-    .style-card label {
-      display: block;
-      font-weight: 800;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-    }
-
-    /* Team & Badges */
-    .role-result {
-      background: linear-gradient(135deg, #ecfeff, #f0fdf4);
-      border: 2px solid #a7f3d0;
-      border-radius: 18px;
-      padding: 16px;
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .checklist {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 10px;
-    }
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: #fafafa;
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-      cursor: pointer;
-    }
-    .check-item input {
-      width: 20px;
-      height: 20px;
-      margin-top: 2px;
-      accent-color: var(--green);
-      cursor: pointer;
-    }
-    .check-item.done {
-      background: #ecfdf5;
-      border-color: #6ee7b7;
-    }
-
-    .trophy-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 12px;
-    }
-    .trophy {
-      border: 2px dashed #d1d5db;
-      border-radius: 18px;
-      padding: 14px 10px;
-      text-align: center;
-      opacity: 0.55;
-      transition: all 0.25s ease;
-      background: #f9fafb;
-    }
-    .trophy.unlocked {
-      opacity: 1;
-      border: 2px solid var(--accent);
-      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
-      box-shadow: 0 6px 16px rgba(255, 191, 0, 0.22);
-      transform: translateY(-2px);
-    }
-    .trophy-icon { font-size: 2rem; }
-    .trophy-name { font-weight: 800; font-size: 0.9rem; margin-top: 6px; }
-    .trophy-desc { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
-
-    /* Modal */
-    .modal-backdrop {
+    .confetti-piece {
       position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 22px;
-      max-width: 620px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-    .modal h3 { margin-top: 0; }
-    .summary-pre {
-      background: #f3f4f6;
-      border-radius: 14px;
-      padding: 14px;
-      white-space: pre-wrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      max-height: 360px;
-      overflow-y: auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 99;
+      animation: confettiFall 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
     }
 
-    /* Floating Feedback Bubble (Bottom-Left) */
-    .feedback-bubble {
-      position: fixed;
-      bottom: 16px;
-      left: 16px;
-      background: linear-gradient(135deg, var(--purple), #6d28d9);
-      color: #fff;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.32);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      z-index: 550;
-      font-family: inherit;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    /* Sticky Card Hover */
+    .idea-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .feedback-bubble:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.4);
-    }
-    .feedback-bubble:active { transform: scale(0.97); }
-
-    .fb-type-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0 12px;
-    }
-    .fb-type-pill {
-      border: 2px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-    .fb-type-pill.active {
-      background: var(--purple);
-      color: #fff;
-      border-color: var(--purple);
-    }
-    .fb-field {
-      margin-bottom: 12px;
-    }
-    .fb-field label {
-      display: block;
-      font-weight: 800;
-      font-size: 0.86rem;
-      margin-bottom: 5px;
+    .idea-card:hover {
+      transform: translateY(-3px);
     }
 
-    /* Floating Settings / Fireworks Toggle (Bottom-Right) */
-    .fx-toggle {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: #fff;
-      border: 2px solid var(--border);
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      z-index: 500;
-      font-family: inherit;
-    }
-
-    @media (max-width: 780px) {
-      .hero { grid-template-columns: auto 1fr; }
-      .hero-actions { grid-column: 1 / -1; justify-content: flex-start; }
-      .tabs { grid-template-columns: repeat(2, 1fr); }
-      .idea-form { grid-template-columns: 1fr; }
-      .spont-grid { grid-template-columns: 1fr; }
-      .reels { grid-template-columns: 1fr; }
-    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 999px; }
   </style>
 </head>
-<body>
-  <canvas id="fx-canvas"></canvas>
+<body class="min-h-screen flex flex-col">
 
-  <div class="app-shell">
-    <!-- Hero Header -->
-    <header class="hero">
-      <div class="mascot-wrap" id="sparky-btn" title="Click Sparky for a creativity boost!">
-        <div class="cheer-bubble" id="cheer-bubble">Awesome idea!</div>
-        <!-- Sparky the Idea Bug (Ranatra Fusca inspired SVG) -->
-        <svg id="sparky-svg" viewBox="0 0 120 120" width="88" height="88" aria-label="Sparky the Idea Bug">
-          <!-- Antennae -->
-          <path d="M44 30 Q32 10 22 18" stroke="#ff6b35" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <circle cx="22" cy="18" r="5" fill="#ffbf00"/>
-          <path d="M76 30 Q88 10 98 18" stroke="#ff6b35" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <circle cx="98" cy="18" r="5" fill="#ffbf00"/>
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-amber-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md border-2 border-white text-xl">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800 leading-none tracking-tight">Odyssey Spark</h1>
+          <p class="text-xs font-bold text-amber-600">Kid-Made Brainstorming Lab</p>
+        </div>
+      </div>
+
+      <!-- Division Selector Pill & Streak -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Division Switcher -->
+        <button id="openDivisionModalBtn" class="btn-pop flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-900 border-2 border-purple-300 px-3 py-1.5 rounded-2xl text-sm font-bold shadow-sm">
+          <span id="navDivisionIcon">🚀</span>
+          <span id="navDivisionLabel">Div I: Inventor</span>
+          <span class="text-xs opacity-70">▼</span>
+        </button>
+
+        <!-- Streak Counter -->
+        <div class="flex items-center gap-1.5 bg-amber-100 text-amber-900 border-2 border-amber-300 px-3 py-1.5 rounded-2xl text-sm font-bold" title="Creativity Streak">
+          <span>🔥</span>
+          <span id="streakCount">1</span>
+          <span class="hidden sm:inline">Streak</span>
+        </div>
+
+        <!-- Export Button -->
+        <button id="openExportBtn" class="btn-pop bg-teal-500 hover:bg-teal-600 text-white px-3.5 py-1.5 rounded-2xl text-sm font-bold shadow-[0_3px_0_#0F766E] flex items-center gap-1.5">
+          <span>📋</span>
+          <span class="hidden sm:inline">Team Sheet</span>
+        </button>
+
+        <!-- Reset Button -->
+        <button id="openResetBtn" class="btn-pop bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 border-2 border-slate-200 px-2.5 py-1.5 rounded-2xl text-sm font-bold" title="Reset Session">
+          🔄
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- ==================== SPARKY MASCOT & CREATIVITY METER ==================== -->
+    <section class="bg-white rounded-3xl border-4 border-amber-200 shadow-md p-4 sm:p-5 flex flex-col md:flex-row items-center gap-4">
+      <!-- Sparky SVG Mascot (Ranatra Fusca Idea Bug) -->
+      <div id="sparkyContainer" class="sparky-idle shrink-0 cursor-pointer select-none" title="Tap Sparky for an OM tip!">
+        <svg id="sparkySvg" width="96" height="96" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Glowing Idea Aura -->
+          <circle cx="60" cy="62" r="48" fill="#FEF3C7" />
           <!-- Wings -->
-          <ellipse cx="28" cy="64" rx="18" ry="11" fill="#99f6e4" opacity="0.85" transform="rotate(-20 28 64)"/>
-          <ellipse cx="92" cy="64" rx="18" ry="11" fill="#99f6e4" opacity="0.85" transform="rotate(20 92 64)"/>
+          <ellipse cx="26" cy="64" rx="16" ry="10" transform="rotate(-25 26 64)" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/>
+          <ellipse cx="94" cy="64" rx="16" ry="10" transform="rotate(25 94 64)" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/>
+          <!-- Antennae -->
+          <g class="antenna-wiggle">
+            <path d="M48 30 Q40 12 30 16" stroke="#7C3AED" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="28" cy="16" r="6" fill="#FFD93D" stroke="#F59E0B" stroke-width="2.5"/>
+            <path d="M72 30 Q80 12 90 16" stroke="#7C3AED" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="92" cy="16" r="6" fill="#FFD93D" stroke="#F59E0B" stroke-width="2.5"/>
+          </g>
           <!-- Body -->
-          <ellipse cx="60" cy="68" rx="32" ry="34" fill="#ff6b35"/>
-          <ellipse cx="60" cy="76" rx="22" ry="20" fill="#ffedd5"/>
-          <!-- Eyes -->
-          <circle cx="48" cy="54" r="7" fill="#ffffff"/>
-          <circle cx="72" cy="54" r="7" fill="#ffffff"/>
-          <circle id="eye-l" cx="49" cy="54" r="3.6" fill="#1f2937"/>
-          <circle id="eye-r" cx="73" cy="54" r="3.6" fill="#1f2937"/>
-          <!-- Mouth -->
-          <path id="sparky-mouth" d="M49 69 Q60 79 71 69" stroke="#1f2937" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-          <!-- Sparkle badge on belly -->
-          <path d="M60 74 L63 81 L70 84 L63 87 L60 94 L57 87 L50 84 L57 81 Z" fill="#ffbf00"/>
+          <rect x="34" y="30" width="52" height="62" rx="26" fill="#8B5CF6" stroke="#4C1D95" stroke-width="3.5"/>
+          <!-- Belly Patch -->
+          <ellipse cx="60" cy="74" rx="16" ry="12" fill="#DDD6FE"/>
+          <!-- Face Group (Dynamic) -->
+          <g id="sparkyFace">
+            <!-- Eyes -->
+            <circle cx="48" cy="52" r="6" fill="#FFFFFF"/>
+            <circle cx="49" cy="52" r="3" fill="#1E293B"/>
+            <circle cx="72" cy="52" r="6" fill="#FFFFFF"/>
+            <circle cx="71" cy="52" r="3" fill="#1E293B"/>
+            <!-- Rosy Cheeks -->
+            <circle cx="40" cy="60" r="4" fill="#FDA4AF" opacity="0.8"/>
+            <circle cx="80" cy="60" r="4" fill="#FDA4AF" opacity="0.8"/>
+            <!-- Smile -->
+            <path id="sparkyMouth" d="M51 62 Q60 72 69 62" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- Little Legs -->
+          <path d="M46 92 L42 104 M60 93 L60 105 M74 92 L78 104" stroke="#4C1D95" stroke-width="4" stroke-linecap="round"/>
         </svg>
       </div>
 
-      <div class="hero-title">
-        <h1>Odyssey Spark</h1>
-        <p class="hero-subtitle">Kid-powered brainstorming studio built around winning Odyssey of the Mind habits</p>
-        <div class="daily-praise" id="daily-praise">✨ Daily Boost: Wild ideas beat safe ideas!</div>
-      </div>
+      <!-- Speech Bubble & Creativity Meter -->
+      <div class="flex-1 w-full space-y-3 text-center md:text-left">
+        <div class="relative bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3">
+          <div class="flex items-center justify-center md:justify-start gap-2 mb-1">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-purple-600 text-white px-2.5 py-0.5 rounded-full">Sparky the Idea Bug</span>
+            <span id="divisionModeBadge" class="text-xs font-bold text-amber-700 bg-amber-200 px-2.5 py-0.5 rounded-full">Inventor Mode</span>
+          </div>
+          <p id="sparkySpeech" class="text-base sm:text-lg font-bold text-slate-800 leading-snug">
+            Hey team! Welcome to Odyssey Spark! Ready to cook up some wild, judges-will-cheer ideas?
+          </p>
+        </div>
 
-      <div class="hero-actions">
-        <button class="btn btn-secondary" id="open-summary-btn">📋 Team Sheet</button>
-        <button class="btn btn-danger" id="open-reset-btn">🔄 Reset</button>
+        <!-- Creativity Meter -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <div class="flex-1">
+            <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1">
+              <span>⚡ Creativity Meter (<span id="creativityLevelName">Idea Spark</span>)</span>
+              <span><span id="totalPoints">0</span> pts</span>
+            </div>
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border-2 border-slate-200">
+              <div id="creativityBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 transition-all duration-500 rounded-full" style="width: 5%;"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-2 text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span>🏆 Badges:</span>
+            <span id="badgeCountText" class="text-purple-700 font-extrabold">0 / 5</span>
+          </div>
+        </div>
       </div>
-    </header>
-
-    <!-- Age Group / Division Selector -->
-    <section class="division-bar" aria-label="Age Group Selector">
-      <div class="division-pills" id="division-pills">
-        <button class="pill" data-div="primary">🌱 Primary (K–2)</button>
-        <button class="pill" data-div="div1">🚀 Div I (3–5)</button>
-        <button class="pill" data-div="div2">⚡ Div II (6–8)</button>
-        <button class="pill" data-div="div3">🏆 Div III (9–12)</button>
-      </div>
-      <div class="division-tip" id="division-tip"></div>
     </section>
 
-    <!-- Navigation Tabs -->
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="ideas">💡 Wild Idea Storm</button>
-      <button class="tab-btn" data-tab="spont">⏱️ Spontaneous Sprint</button>
-      <button class="tab-btn" data-tab="style">🎨 Style &amp; Scrap Lab</button>
-      <button class="tab-btn" data-tab="team">🏅 Team &amp; Badges</button>
+    <!-- ==================== 4 MAIN NAVIGATION TABS ==================== -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" role="tablist">
+      <button data-tab="storm" class="tab-btn btn-pop p-3 sm:p-4 rounded-2xl border-3 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm bg-amber-400 text-slate-900 border-amber-500 shadow-[0_4px_0_#D97706]">
+        <span>💡</span> Wild Idea Storm
+      </button>
+      <button data-tab="sprint" class="tab-btn btn-pop p-3 sm:p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm bg-white text-slate-700 border-slate-200 hover:bg-sky-50">
+        <span>⏱️</span> Spontaneous Sprint
+      </button>
+      <button data-tab="scrap" class="tab-btn btn-pop p-3 sm:p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm bg-white text-slate-700 border-slate-200 hover:bg-teal-50">
+        <span>🎨</span> Style & Scrap Lab
+      </button>
+      <button data-tab="team" class="tab-btn btn-pop p-3 sm:p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm bg-white text-slate-700 border-slate-200 hover:bg-purple-50">
+        <span>🏆</span> Team & Badges
+      </button>
     </nav>
 
-    <!-- TAB 1: WILD IDEA STORM -->
-    <section class="panel active" id="tab-ideas">
-      <div class="card">
-        <div class="card-head">
-          <h2>💡 Wild Idea Storm</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <span class="badge badge-safe">🛡️ No Criticism Zone!</span>
-            <select id="problem-track" style="width:auto; padding:7px 12px; font-weight:700;">
-              <option value="Problem 1: Vehicle">🚗 Problem 1: Vehicle</option>
-              <option value="Problem 2: Technical">⚙️ Problem 2: Technical</option>
-              <option value="Problem 3: Classics">🎭 Problem 3: Classics</option>
-              <option value="Problem 4: Structure">🌉 Problem 4: Structure</option>
-              <option value="Problem 5: Performance">🌟 Problem 5: Performance</option>
-              <option value="Primary Problem">🌱 Primary Problem</option>
-            </select>
-          </div>
-        </div>
-
-        <form class="idea-form" id="idea-form">
-          <input type="text" id="idea-input" placeholder="Drop a wild idea, prop, character, or solution..." required />
-          <select id="idea-type" style="width:auto;">
-            <option value="creative">✨ Creative (5 pts)</option>
-            <option value="common">👍 Common (1 pt)</option>
-          </select>
-          <button type="submit" class="btn btn-primary">+ Add Idea</button>
-        </form>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-          <button class="btn btn-purple" id="twist-btn">🎲 Piggyback / Twist It!</button>
-          <span style="font-size:0.86rem; color:var(--muted); align-self:center;" id="idea-count-label">0 ideas on the board</span>
-        </div>
-
-        <div class="twist-box" id="twist-box"></div>
-        <div class="sticky-grid" id="sticky-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: SPONTANEOUS SPRINT -->
-    <section class="panel" id="tab-spont">
-      <div class="spont-grid">
-        <div class="card">
-          <div class="card-head">
-            <h2>⚡ Spontaneous Practice</h2>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="pill active" data-spont="verbal">🗣️ Verbal</button>
-              <button class="pill" data-spont="handson">🛠️ Hands-On</button>
-              <button class="pill" data-spont="hybrid">🎭 Hybrid</button>
-            </div>
-          </div>
-
-          <div class="prompt-display">
-            <h3 id="spont-title">Verbal Challenge</h3>
-            <p id="spont-prompt"></p>
-          </div>
-
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-primary" id="new-prompt-btn">🎲 New Challenge</button>
-            <button class="btn btn-soft" id="speak-prompt-btn">🔊 Read Aloud</button>
-          </div>
-
-          <div class="score-logger">
-            <div class="score-tile">
-              <div>Common Answers (+1)</div>
-              <div class="score-num" id="common-count">0</div>
-              <button class="btn btn-soft" style="margin-top:6px; width:100%; justify-content:center;" id="add-common-btn">+1 Common</button>
-            </div>
-            <div class="score-tile">
-              <div>Creative Answers (+5)</div>
-              <div class="score-num" id="creative-count">0</div>
-              <button class="btn btn-purple" style="margin-top:6px; width:100%; justify-content:center;" id="add-creative-btn">+5 Creative</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="timer-box">
-            <div class="timer-phase" id="timer-phase">Phase 1: Think Time</div>
-            <div class="timer-clock" id="timer-clock">01:00</div>
-            <div class="timer-controls">
-              <button class="btn btn-secondary" id="timer-start-btn">▶ Start</button>
-              <button class="btn btn-soft" id="timer-pause-btn">⏸ Pause</button>
-              <button class="btn btn-soft" id="timer-switch-btn">⏭ Next Phase</button>
-              <button class="btn btn-danger" id="timer-reset-btn">↺ Reset</button>
-            </div>
-          </div>
-
-          <div style="margin-top:16px;">
-            <h3 style="margin:0 0 8px; font-size:1rem;">🧠 Quick Team Debrief</h3>
-            <textarea id="debrief-notes" rows="4" placeholder="What worked well? Did everyone get a turn? What creative twist got the biggest laugh?"></textarea>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: STYLE & SCRAP LAB -->
-    <section class="panel" id="tab-style">
-      <div class="card">
-        <div class="card-head">
-          <h2>♻️ Junk-to-Genius Spinner</h2>
-          <button class="btn btn-primary" id="spin-junk-btn">🎰 Spin the Scrap Lab!</button>
-        </div>
-        <p style="margin:0 0 10px; color:var(--muted); font-size:0.92rem;">World Finals winners turn free household recyclables into jaw-dropping props and costumes. Spin for an upcycling challenge!</p>
-        <div class="reels">
-          <div class="reel">
-            <div class="reel-label">Everyday Junk</div>
-            <div class="reel-val" id="reel-1">Cardboard Tubes</div>
-          </div>
-          <div class="reel">
-            <div class="reel-label">Transform Action</div>
-            <div class="reel-val" id="reel-2">Fold &amp; Hinge</div>
-          </div>
-          <div class="reel">
-            <div class="reel-label">Odyssey Role</div>
-            <div class="reel-val" id="reel-3">Secret Trapdoor</div>
-          </div>
-        </div>
-        <button class="btn btn-secondary" id="save-junk-idea-btn">📌 Send Spin to Idea Board</button>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2>🎨 Style Boosters (Up to 50 Points!)</h2>
-          <span class="badge badge-creative">Auto-Saved</span>
-        </div>
-        <div class="style-grid">
-          <div class="style-card">
-            <label for="style-costumes">👗 Costumes &amp; Character Look</label>
-            <textarea id="style-costumes" rows="2" placeholder="How do costumes match your theme?"></textarea>
-          </div>
-          <div class="style-card">
-            <label for="style-set">🏰 Set &amp; Kinetic Props</label>
-            <textarea id="style-set" rows="2" placeholder="Big visual backdrops or moving parts?"></textarea>
-          </div>
-          <div class="style-card">
-            <label for="style-humor">😂 Humor, Puns &amp; Wordplay</label>
-            <textarea id="style-humor" rows="2" placeholder="Running gags or clever jokes?"></textarea>
-          </div>
-          <div class="style-card">
-            <label for="style-sound">🎵 Live Music &amp; Sound Effects</label>
-            <textarea id="style-sound" rows="2" placeholder="Homemade instruments or sound cues?"></textarea>
-          </div>
-          <div class="style-card">
-            <label for="style-wow">✨ Our Signature "Wow" Moment</label>
-            <textarea id="style-wow" rows="2" placeholder="What will judges remember 5 minutes later?"></textarea>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: TEAM & BADGES -->
-    <section class="panel" id="tab-team">
-      <div class="card">
-        <div class="card-head">
-          <h2>🎡 Team Role Spinner</h2>
-          <button class="btn btn-purple" id="spin-role-btn">🎲 Pick a Role</button>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="teammate-name" placeholder="Optional: Teammate's name..." style="max-width:260px;" />
-        </div>
-        <div class="role-result" id="role-result">
+    <!-- ==================== TAB 1: WILD IDEA STORM ==================== -->
+    <section id="tab-storm" class="tab-panel space-y-5">
+      <!-- Problem Track & Input Card -->
+      <div class="bg-white rounded-3xl border-4 border-amber-200 shadow-md p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <strong style="font-size:1.05rem;">Ready to spin!</strong>
-            <div style="font-size:0.88rem; color:var(--muted);">Rotating roles helps every kid lead and stay included.</div>
+            <h2 class="text-2xl font-bold text-slate-800">💡 Wild Idea Storm</h2>
+            <p id="stormSubtitle" class="text-sm font-semibold text-slate-500">Every wild idea counts! Piggyback on teammates' ideas to score big.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border-2 border-emerald-300 px-3.5 py-1.5 rounded-full text-sm font-extrabold">
+            🛡️ No Criticism Zone!
+          </span>
+        </div>
+
+        <!-- Problem Track Pills -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Choose Your OM Problem Track:</label>
+          <div id="trackSelector" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Division-adapted Prompt Helper -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="text-sm font-bold text-sky-900">
+            <span class="mr-1">✨</span>
+            <span id="stormPromptTip">Try thinking of a funny twist or a clever pun for your solution!</span>
+          </div>
+          <button id="newPromptTipBtn" class="btn-pop shrink-0 bg-white hover:bg-sky-100 text-sky-700 border-2 border-sky-300 px-3 py-1 rounded-xl text-xs font-extrabold">
+            New Spark 🎲
+          </button>
+        </div>
+
+        <!-- Idea Input Form -->
+        <form id="ideaForm" class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="ideaInput"
+            type="text"
+            maxlength="180"
+            placeholder="Type a wild idea... (e.g., A cardboard submarine powered by rubber bands!)"
+            class="flex-1 rounded-2xl border-3 border-slate-200 focus:border-amber-400 focus:outline-none px-4 py-3.5 text-base font-bold bg-slate-50 focus:bg-white transition"
+            required
+          />
+          <button type="submit" class="btn-pop bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-lg px-6 py-3.5 rounded-2xl shadow-[0_4px_0_#C2410C] shrink-0">
+            + Launch Idea! 🚀
+          </button>
+        </form>
+      </div>
+
+      <!-- Ideas Sticky Board -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xl font-bold text-slate-800">Your Team's Idea Wall (<span id="ideaCount">0</span>)</h3>
+          <span class="text-xs font-bold text-slate-500">Tip: Tag unexpected ideas as Creative (+5 pts)!</span>
+        </div>
+        <div id="ideaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Sticky Idea Cards rendered here -->
+        </div>
+        <div id="emptyIdeaState" class="bg-white/80 border-3 border-dashed border-amber-300 rounded-3xl p-8 text-center space-y-2">
+          <div class="text-4xl">🌟</div>
+          <p class="font-display text-xl font-bold text-slate-700">Your Idea Wall is ready!</p>
+          <p class="text-sm font-semibold text-slate-500">Type your first wild idea above to wake up the Creativity Meter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SPONTANEOUS SPRINT ==================== -->
+    <section id="tab-sprint" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl border-4 border-sky-200 shadow-md p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800">⏱️ Spontaneous Sprint</h2>
+            <p class="text-sm font-semibold text-slate-500">Practice thinking fast! Think Time prepares your team, Go Time scores points.</p>
+          </div>
+          <!-- Mode Selector -->
+          <div class="flex flex-wrap gap-2" id="sprintModeBtns">
+            <button data-mode="verbal" class="sprint-mode-btn btn-pop px-3.5 py-2 rounded-2xl font-bold text-sm bg-sky-500 text-white shadow-[0_3px_0_#0369A1]">🗣️ Verbal</button>
+            <button data-mode="handson" class="sprint-mode-btn btn-pop px-3.5 py-2 rounded-2xl font-bold text-sm bg-slate-100 text-slate-700 border-2 border-slate-200">🛠️ Hands-On</button>
+            <button data-mode="hybrid" class="sprint-mode-btn btn-pop px-3.5 py-2 rounded-2xl font-bold text-sm bg-slate-100 text-slate-700 border-2 border-slate-200">⚡ Verbal + Hands-On</button>
+          </div>
+        </div>
+
+        <!-- Prompt Card -->
+        <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-3 border-sky-200 rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="sprintPromptBadge" class="text-xs font-extrabold uppercase tracking-wider bg-sky-600 text-white px-3 py-1 rounded-full">Verbal Challenge</span>
+            <button id="nextSprintPromptBtn" class="btn-pop bg-white hover:bg-sky-100 text-sky-800 border-2 border-sky-300 px-3 py-1 rounded-xl text-xs font-extrabold">
+              Shuffle Prompt 🎲
+            </button>
+          </div>
+          <p id="sprintPromptText" class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-snug">
+            Loading prompt...
+          </p>
+          <p id="sprintPromptHint" class="text-sm font-bold text-sky-700">
+            💡 Judge's Tip: Common answers earn 1 pt, hilarious or surprising answers earn 5 pts!
+          </p>
+        </div>
+
+        <!-- 2-Phase Timer Box -->
+        <div class="bg-slate-900 text-white rounded-3xl p-5 space-y-4 shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span id="timerPhaseBadge" class="px-3.5 py-1 rounded-full text-sm font-extrabold bg-amber-400 text-slate-900">
+                🧠 Phase 1: Think Time
+              </span>
+              <span id="timerAlertBanner" class="hidden px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500 text-white animate-pulse">
+                ⏰ 30 Seconds Left!
+              </span>
+            </div>
+            <div id="timerDisplay" class="font-display text-4xl sm:text-5xl font-bold tracking-wider text-amber-300">
+              01:00
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-4 bg-slate-700 rounded-full overflow-hidden">
+            <div id="timerProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-teal-400 transition-all duration-500" style="width: 100%;"></div>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="timerStartPauseBtn" class="btn-pop bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-5 py-2.5 rounded-2xl shadow-[0_3px_0_#047857]">
+              ▶️ Start Sprint
+            </button>
+            <button id="timerSkipToGoBtn" class="btn-pop bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#0369A1]">
+              ⏭️ Skip to Go Time
+            </button>
+            <button id="timerResetBtn" class="btn-pop bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-sm px-4 py-2.5 rounded-2xl">
+              🔄 Reset Timer
+            </button>
+            <button id="finishSprintBtn" class="btn-pop ml-auto bg-purple-500 hover:bg-purple-600 text-white font-bold text-sm px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#6D28D9]">
+              🏁 Finish & Debrief
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Response Logger (Go Time) -->
+        <div class="bg-amber-50 border-3 border-amber-200 rounded-3xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-lg font-bold text-slate-800">⚡ Quick Score Logger</h3>
+            <div class="flex items-center gap-3 text-sm font-extrabold">
+              <span class="bg-white px-3 py-1 rounded-xl border border-slate-200 text-slate-700">Common: <span id="sprintCommonCount">0</span></span>
+              <span class="bg-purple-100 px-3 py-1 rounded-xl border border-purple-300 text-purple-800">Creative: <span id="sprintCreativeCount">0</span></span>
+              <span class="bg-amber-200 px-3 py-1 rounded-xl border border-amber-400 text-amber-900">Score: <span id="sprintScoreTotal">0</span> pts</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="sprintResponseInput" type="text" placeholder="Optional: type the answer, or just tap a score button!" class="flex-1 rounded-2xl border-2 border-amber-300 px-4 py-3 font-bold bg-white focus:outline-none focus:border-amber-500" />
+            <button id="logCommonBtn" class="btn-pop bg-sky-500 hover:bg-sky-600 text-white font-display font-bold px-5 py-3 rounded-2xl shadow-[0_4px_0_#0369A1]">
+              +1 Common
+            </button>
+            <button id="logCreativeBtn" class="btn-pop bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-display font-bold px-5 py-3 rounded-2xl shadow-[0_4px_0_#7E22CE]">
+              +5 Creative! 🌟
+            </button>
+          </div>
+          <div id="sprintLogList" class="flex flex-wrap gap-2 pt-1">
+            <!-- Logged sprint answers appear as mini pills -->
+          </div>
+        </div>
+
+        <!-- Team Debrief Card (Hidden until Finish or Timer Ends) -->
+        <div id="sprintDebriefCard" class="hidden bg-gradient-to-r from-emerald-50 to-teal-50 border-4 border-emerald-300 rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-2xl font-bold text-emerald-900">🎉 Sprint Complete! Team Debrief</h3>
+            <button id="closeDebriefBtn" class="text-sm font-bold text-emerald-700 hover:underline">Start Another Sprint</button>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-white rounded-2xl p-3 border-2 border-emerald-200">
+              <div class="text-xs font-extrabold text-slate-500">TOTAL ANSWERS</div>
+              <div id="debriefTotal" class="font-display text-3xl font-bold text-slate-800">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border-2 border-purple-200">
+              <div class="text-xs font-extrabold text-purple-600">CREATIVE HITS</div>
+              <div id="debriefCreative" class="font-display text-3xl font-bold text-purple-700">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border-2 border-amber-200">
+              <div class="text-xs font-extrabold text-amber-600">SPRINT POINTS</div>
+              <div id="debriefPoints" class="font-display text-3xl font-bold text-amber-600">0</div>
+            </div>
+          </div>
+          <p id="debriefTip" class="text-sm font-bold text-emerald-800 bg-white/80 rounded-2xl p-3 border border-emerald-200">
+            🌟 Great job! Ask your team: Which answer made everyone laugh the hardest?
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: STYLE & SCRAP LAB ==================== -->
+    <section id="tab-scrap" class="tab-panel hidden space-y-5">
+      <!-- Junk-to-Genius Spinner -->
+      <div class="bg-white rounded-3xl border-4 border-teal-200 shadow-md p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800">♻️ Junk-to-Genius Spinner</h2>
+            <p class="text-sm font-semibold text-slate-500">OM World Finals winners turn cheap recyclables into pure magic! Spin 3 items & invent.</p>
+          </div>
+          <button id="spinScrapBtn" class="btn-pop bg-gradient-to-r from-teal-400 to-emerald-500 hover:from-teal-500 hover:to-emerald-600 text-white font-display font-bold text-lg px-6 py-3 rounded-2xl shadow-[0_4px_0_#047857]">
+            🎰 Spin the Scrap Lab!
+          </button>
+        </div>
+
+        <!-- 3 Scrap Reels -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-teal-50 border-3 border-teal-200 rounded-2xl p-4 text-center space-y-1">
+            <div class="text-xs font-extrabold text-teal-600 uppercase">Item 1</div>
+            <div id="scrapItem1" class="font-display text-xl font-bold text-slate-800">🧻 Cardboard Tube</div>
+          </div>
+          <div class="bg-amber-50 border-3 border-amber-200 rounded-2xl p-4 text-center space-y-1">
+            <div class="text-xs font-extrabold text-amber-600 uppercase">Item 2</div>
+            <div id="scrapItem2" class="font-display text-xl font-bold text-slate-800">📎 Paper Clips</div>
+          </div>
+          <div class="bg-purple-50 border-3 border-purple-200 rounded-2xl p-4 text-center space-y-1">
+            <div class="text-xs font-extrabold text-purple-600 uppercase">Item 3</div>
+            <div id="scrapItem3" class="font-display text-xl font-bold text-slate-800">✨ Aluminum Foil</div>
+          </div>
+        </div>
+
+        <!-- Scrap Challenge Prompt -->
+        <div class="bg-slate-800 text-white rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase text-amber-400">Your Upcycle Challenge:</span>
+            <p id="scrapChallengeText" class="font-display text-lg font-bold">Turn these 3 items into a dramatic costume piece or moving prop!</p>
+          </div>
+          <button id="saveScrapToIdeaBtn" class="btn-pop shrink-0 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm px-4 py-2.5 rounded-xl shadow-[0_3px_0_#B45309]">
+            💡 Send to Idea Wall
+          </button>
+        </div>
+      </div>
+
+      <!-- Style Booster Checklist -->
+      <div class="bg-white rounded-3xl border-4 border-pink-200 shadow-md p-5 space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">🎨 Style Booster Cards</h2>
+          <p class="text-sm font-semibold text-slate-500">Style is worth 50 points in OM! Connect your costumes, scenery, and sounds to your story.</p>
+        </div>
+        <div id="styleBoosterGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TEAM & BADGES ==================== -->
+    <section id="tab-team" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Team Role Spinner -->
+        <div class="bg-white rounded-3xl border-4 border-purple-200 shadow-md p-5 space-y-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800">🎡 Team Role Spinner</h2>
+            <p class="text-sm font-semibold text-slate-500">Rotate roles every practice so every teammate gets to lead!</p>
+          </div>
+
+          <div class="bg-purple-50 border-3 border-purple-200 rounded-3xl p-5 text-center space-y-2">
+            <div id="roleSpinnerIcon" class="text-5xl">👑</div>
+            <div id="roleSpinnerTitle" class="font-display text-2xl font-bold text-purple-900">Team Captain</div>
+            <p id="roleSpinnerDesc" class="text-sm font-bold text-purple-700">Makes sure every voice is heard and keeps the team positive!</p>
+          </div>
+
+          <button id="spinRoleBtn" class="btn-pop w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-display font-bold text-lg py-3.5 rounded-2xl shadow-[0_4px_0_#4338CA]">
+            🎲 Spin Next Role!
+          </button>
+
+          <!-- All Roles Mini Legend -->
+          <div class="flex flex-wrap gap-1.5 justify-center pt-1">
+            <span class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">👑 Captain</span>
+            <span class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">📝 Idea Secretary</span>
+            <span class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">⏱️ Timekeeper</span>
+            <span class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">🃏 Wild-Card Thinker</span>
+            <span class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-full">🎨 Style Scout</span>
+          </div>
+        </div>
+
+        <!-- 100% Kid-Made Winning Habits Checklist -->
+        <div class="bg-white rounded-3xl border-4 border-emerald-200 shadow-md p-5 space-y-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800">🌟 "100% Kid-Made" Habits</h2>
+            <p class="text-sm font-semibold text-slate-500">Check off the championship habits your team practiced today!</p>
+          </div>
+          <div id="habitsList" class="space-y-2.5">
+            <!-- Rendered by JS -->
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2>✅ 100% Kid-Made Winning Habits</h2>
-          <span class="badge badge-safe" id="habits-progress">0 / 6 Complete</span>
+      <!-- Trophy Shelf -->
+      <div class="bg-white rounded-3xl border-4 border-amber-200 shadow-md p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800">🏆 Trophy Shelf</h2>
+            <p class="text-sm font-semibold text-slate-500">Unlock all 5 OM badges by brainstorming, twisting ideas, and practicing sprints!</p>
+          </div>
         </div>
-        <div class="checklist" id="habits-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2>🏆 Trophy Shelf</h2>
-          <span style="font-size:0.86rem; color:var(--muted);">Unlock all 5 badges as your team brainstorms!</span>
+        <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <!-- Rendered by JS -->
         </div>
-        <div class="trophy-grid" id="trophy-grid"></div>
       </div>
     </section>
-  </div>
 
-  <!-- Floating Feedback Bubble (Bottom-Left) -->
-  <button class="feedback-bubble" id="open-feedback-btn" aria-label="Send Feedback, Question, or Bug Report" title="Send feedback, ask a question, or report a bug">
-    💬 Feedback
-  </button>
+  </main>
 
-  <!-- Floating Celebration Toggle (Bottom-Right) -->
-  <button class="fx-toggle" id="fx-toggle-btn" title="Toggle fireworks and celebration sounds">
-    🎆 Fireworks: ON
-  </button>
+  <!-- ==================== MODALS ==================== -->
 
-  <!-- Team Sheet Modal -->
-  <div class="modal-backdrop" id="summary-modal">
-    <div class="modal">
-      <h3>📋 Odyssey Spark — Team Sheet</h3>
-      <pre class="summary-pre" id="summary-text"></pre>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; justify-content:flex-end;">
-        <button class="btn btn-soft" id="copy-summary-btn">📄 Copy Text</button>
-        <button class="btn btn-primary" id="download-summary-btn">⬇️ Download .txt</button>
-        <button class="btn btn-soft" id="close-summary-btn">Close</button>
+  <!-- 1. Division Onboarding / Switcher Modal -->
+  <div id="divisionModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-purple-300 max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="text-center space-y-1">
+        <div class="text-4xl">⚡🪲</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Choose Your Odyssey Division!</h2>
+        <p class="text-sm font-semibold text-slate-500">Sparky will adapt prompts, tips, and Spontaneous sprints to match your age group.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="divisionOptionsGrid">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="text-center">
+        <button id="closeDivisionModalBtn" class="text-sm font-bold text-slate-500 hover:text-slate-800 underline">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- Reset Confirmation Modal -->
-  <div class="modal-backdrop" id="reset-modal">
-    <div class="modal" style="max-width:440px;">
-      <h3>🔄 Start a Fresh Session?</h3>
-      <p style="color:var(--muted);">This clears your saved ideas, Style notes, Spontaneous scores, and habits on this device. Download your Team Sheet first if you want to keep a copy!</p>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
-        <button class="btn btn-soft" id="cancel-reset-btn">Cancel</button>
-        <button class="btn btn-danger" id="confirm-reset-btn">Yes, Reset Everything</button>
+  <!-- 2. Piggyback / Twist It Modal -->
+  <div id="twistModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-amber-300 max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-2xl font-bold text-slate-800">🌀 Piggyback & Twist It!</h3>
+        <button id="closeTwistModalBtn" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Feedback Modal -->
-  <div class="modal-backdrop" id="feedback-modal">
-    <div class="modal" style="max-width:500px;">
-      <h3>💬 Share Feedback or Report a Bug</h3>
-      <p style="margin:0 0 10px; color:var(--muted); font-size:0.9rem;">
-        Have an idea to make Odyssey Spark even better, a question, or spotted a glitch? Submit a pre-filled GitHub issue or copy your note below.
-      </p>
-
-      <div class="fb-type-row" id="fb-type-row">
-        <button type="button" class="fb-type-pill active" data-fbtype="Feedback">💡 Idea / Feedback</button>
-        <button type="button" class="fb-type-pill" data-fbtype="Question">❓ Question</button>
-        <button type="button" class="fb-type-pill" data-fbtype="Bug">🐛 Bug Report</button>
+      <div class="bg-slate-100 rounded-2xl p-3 text-sm font-bold text-slate-700">
+        Original Idea: <span id="twistOriginalText" class="text-slate-900"></span>
       </div>
-
-      <form id="feedback-form">
-        <div class="fb-field">
-          <label for="fb-title">Short Summary</label>
-          <input type="text" id="fb-title" placeholder="e.g., Add more Hands-On prompts for Div II" required />
+      <div class="bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-extrabold uppercase text-amber-700">OM Winning Twist:</div>
+          <div id="twistPromptText" class="font-display text-xl font-bold text-slate-900">Make it a pun!</div>
         </div>
-        <div class="fb-field">
-          <label for="fb-details">Details</label>
-          <textarea id="fb-details" rows="4" placeholder="Tell us what happened or what you'd love to see..." required></textarea>
-        </div>
-        <div class="fb-field">
-          <label for="fb-name">Your Name or Team (Optional)</label>
-          <input type="text" id="fb-name" placeholder="e.g., Coach Andy / Team Spark" />
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; margin-top:14px;">
-          <button type="button" class="btn btn-soft" id="copy-feedback-btn">📋 Copy Note</button>
-          <button type="button" class="btn btn-soft" id="close-feedback-btn">Cancel</button>
-          <button type="submit" class="btn btn-purple">🚀 Open GitHub Issue</button>
-        </div>
+        <button id="rerollTwistBtn" class="btn-pop bg-white hover:bg-amber-50 border-2 border-amber-400 px-3 py-2 rounded-xl text-sm font-extrabold text-amber-800 shrink-0">
+          🎲 Reroll
+        </button>
+      </div>
+      <form id="twistForm" class="space-y-3">
+        <input id="twistInput" type="text" required placeholder="Type your twisted/piggybacked idea..." class="w-full rounded-2xl border-2 border-slate-300 focus:border-purple-500 focus:outline-none px-4 py-3 font-bold" />
+        <button type="submit" class="btn-pop w-full bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-lg py-3 rounded-2xl shadow-[0_4px_0_#4C1D95]">
+          ✨ Add Piggyback (+5 pts!)
+        </button>
       </form>
     </div>
   </div>
 
+  <!-- 3. Export Team Sheet Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-teal-300 max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-2xl font-bold text-slate-800">📋 Export Team Sheet</h3>
+        <button id="closeExportModalBtn" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <p class="text-sm font-semibold text-slate-500">Save your team's ideas, Style notes, and unlocked badges to share or print!</p>
+      <textarea id="exportPreviewText" readonly rows="10" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 focus:outline-none"></textarea>
+      <div class="flex flex-wrap gap-3">
+        <button id="copyExportBtn" class="btn-pop flex-1 bg-teal-500 hover:bg-teal-600 text-white font-display font-bold py-3 rounded-2xl shadow-[0_4px_0_#0F766E]">
+          📋 Copy to Clipboard
+        </button>
+        <button id="downloadExportBtn" class="btn-pop flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold py-3 rounded-2xl shadow-[0_4px_0_#B45309]">
+          ⬇️ Download .TXT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Custom Reset Confirmation Modal (No browser confirm()!) -->
+  <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-rose-300 max-w-md w-full p-6 shadow-2xl space-y-4 text-center">
+      <div class="text-4xl">🔄</div>
+      <h3 class="font-display text-2xl font-bold text-slate-800">Start a Fresh Session?</h3>
+      <p class="text-sm font-semibold text-slate-600">This will clear your current Idea Wall, Style notes, and points so your team can start fresh.</p>
+      <div class="flex gap-3 pt-2">
+        <button id="cancelResetBtn" class="btn-pop flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-2xl">
+          Cancel
+        </button>
+        <button id="confirmResetBtn" class="btn-pop flex-1 bg-rose-500 hover:bg-rose-600 text-white font-display font-bold py-3 rounded-2xl shadow-[0_4px_0_#BE123C]">
+          Yes, Reset!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Toast Message Box -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm border-2 border-amber-400">
+    Saved!
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
   <script>
-    const STORAGE_KEY = "odyssey_spark_v1";
+    (function () {
+      'use strict';
 
-    const DAILY_PRAISE = [
-      "✨ Wild ideas beat safe ideas — keep stretching!",
-      "🚀 Every great invention started as a silly sketch!",
-      "🧠 Listening to a teammate's idea can spark a 5-point twist!",
-      "♻️ Trash to treasure: cardboard + imagination = magic!",
-      "🎭 Have fun on stage — judges love teams that beam with joy!",
-      "🏅 100% Kid-Made is your superpower!"
-    ];
+      /* =========================================================
+         1. DATA & OM CONTENT (SCALED BY DIVISION)
+         ========================================================= */
+      const DIVISIONS = {
+        primary: {
+          id: 'primary',
+          name: 'Primary (K–2)',
+          mode: 'Explorer Mode',
+          icon: '🧸',
+          color: 'bg-pink-100 border-pink-300 text-pink-900',
+          desc: 'Playful storytelling, silly characters, and big imagination!',
+          stormTips: [
+            'What if your main character was a talking animal?',
+            'Add a silly sound effect when something moves!',
+            'What if your story happened on a giant pancake?',
+            'Use bright colors and cardboard boxes to build your world!'
+          ],
+          sparkyWelcome: 'Hi Explorers! Let’s tell a super silly story and build cool stuff!'
+        },
+        div1: {
+          id: 'div1',
+          name: 'Division I (3–5)',
+          mode: 'Inventor Mode',
+          icon: '🚀',
+          color: 'bg-amber-100 border-amber-300 text-amber-900',
+          desc: 'Clever puns, creative twists, and awesome simple machines!',
+          stormTips: [
+            'Can you sneak a hilarious pun into your team’s skit?',
+            'How can you make a prop transform into something else?',
+            'Think of the most common answer—then do the exact opposite!',
+            'Use rubber bands, pulleys, or cardboard levers for moving parts!'
+          ],
+          sparkyWelcome: 'Hey Inventors! Let’s twist ordinary ideas into 5-point creative gold!'
+        },
+        div2: {
+          id: 'div2',
+          name: 'Division II (6–8)',
+          mode: 'Innovator Mode',
+          icon: '⚙️',
+          color: 'bg-sky-100 border-sky-300 text-sky-900',
+          desc: 'Smart engineering, Style integration, and budget hacking!',
+          stormTips: [
+            'How can your Style elements directly support your technical solution?',
+            'Hack the budget: what thrift-store or recycled item can replace an expensive part?',
+            'Layer humor with clever engineering so judges remember your performance!',
+            'Give every teammate a spotlight moment in the 8-minute skit.'
+          ],
+          sparkyWelcome: 'Welcome, Innovators! Time to blend smart engineering with unforgettable Style!'
+        },
+        div3: {
+          id: 'div3',
+          name: 'Division III (9–12)',
+          mode: 'Mastermind Mode',
+          icon: '🧠',
+          color: 'bg-purple-100 border-purple-300 text-purple-900',
+          desc: 'Divergent thinking, bold Ranatra Fusca risks, and sharp satire!',
+          stormTips: [
+            'Take a Ranatra Fusca risk: what bold mechanic or twist has never been tried?',
+            'Use dual-purpose set pieces that flip or morph seamlessly mid-scene.',
+            'Subvert expectations with clever irony, wordplay, or a surprise ending.',
+            'Optimize your cost-to-impact ratio with upcycled hardware and precision.'
+          ],
+          sparkyWelcome: 'Masterminds assembled! Let’s push divergent thinking to Ranatra Fusca levels!'
+        }
+      };
 
-    const DIVISIONS = {
-      primary: {
-        label: "Primary (K–2)",
-        tip: "🌱 Primary Tip: Focus on storytelling, teamwork, and having a blast! Every idea is welcome—try acting ideas out!",
-        thinkSec: 60,
-        goSec: 120,
-        spont: {
-          verbal: [
-            "Name things that are round AND could be used by a superhero.",
-            "What might a friendly dragon keep inside its backpack?",
-            "Name silly things you could use as a hat during a rainstorm."
+      const PROBLEM_TRACKS = [
+        { id: 'vehicle', label: '🚗 Vehicle' },
+        { id: 'technical', label: '🤖 Technical' },
+        { id: 'classics', label: '🎭 Classics' },
+        { id: 'structure', label: '🏗️ Structure' },
+        { id: 'performance', label: '🎬 Performance' },
+        { id: 'custom', label: '✨ Custom' }
+      ];
+
+      const OM_TWISTS = [
+        'Make it a pun or wordplay! 😂',
+        'Flip it upside down or do the exact opposite! 🙃',
+        'Build it 100% from trash & recyclables! ♻️',
+        'Make the judges laugh out loud! 🤣',
+        'Add a jaw-dropping surprise ending! 🤯',
+        'Shrink it tiny—or make it GIANT! 🔍',
+        'Turn it into a musical or rhythmic sound! 🎵',
+        'Make it transform into something else mid-skit! 🔄'
+      ];
+
+      const SPRINT_PROMPTS = {
+        verbal: {
+          primary: [
+            'Name things that are round or can roll!',
+            'What could a friendly dragon use a toothbrush for?',
+            'Name things you might find inside a giant’s pocket!',
+            'If animals could drive cars, what would they drive?'
           ],
-          handson: [
-            "Build the tallest tower you can using only paper cups and index cards that holds a small toy!",
-            "Create a bridge between two chairs using foil and tape that lets a toy car roll across."
+          div1: [
+            'Name things that have holes—get creative and use puns!',
+            'What are unusual uses for a cardboard box on Mars?',
+            'Name things that are silent, or things that SHOULD be silent!',
+            'If a banana were a superhero, what would its powers be?'
           ],
-          hybrid: [
-            "Pick 3 mystery items (spoon, sock, paper plate) and act out a 30-second commercial selling them as a robot!",
-            "Make a quick puppet from a paper bag and introduce its secret talent."
+          div2: [
+            'Name things that can be "cracked" (literal, figurative, or puns!).',
+            'What excuses would a robot give for being late to school?',
+            'Name things that connect two different worlds.',
+            'Give creative titles for a movie about a rogue paperclip.'
+          ],
+          div3: [
+            'Name things that "run" without having legs (aim for witty wordplay!).',
+            'Pitch absurd yet weirdly logical inventions for time travelers.',
+            'Name things that are stronger when broken or divided.',
+            'What would historical figures post on social media?'
+          ]
+        },
+        handson: {
+          primary: [
+            'Use 5 cups and 3 pieces of paper to build the tallest tower for a toy!',
+            'Make a bridge across two books using only folded paper.',
+            'Build a cozy house for Sparky using 4 household items in 3 minutes!',
+            'Create a ramp that makes a ball roll as slowly as possible.'
+          ],
+          div1: [
+            'Build the tallest freestanding tower using 10 index cards and 12 inches of tape.',
+            'Design a paper "boat" that can hold the most coins or paperclips.',
+            'Move a cotton ball across the table without touching it with your hands!',
+            'Build a cantilever (overhang) off the edge of a table using straws & tape.'
+          ],
+          div2: [
+            'Build a structure using 15 straws and 10 paperclips that holds a book 4 inches up.',
+            'Create a chain-reaction (Rube Goldberg) with 3 steps using desk supplies.',
+            'Transport a marble 3 feet using only 2 sheets of paper and 1 rubber band.',
+            'Build the widest possible bridge span using 8 index cards and 6 paperclips.'
+          ],
+          div3: [
+            'Design a weight-bearing tower using only 6 sheets of newspaper and 6 inches of tape.',
+            'Launch a pom-pom or paper ball accurately into a cup 4 feet away using office supplies.',
+            'Build a self-supporting dome or arch with 12 straws and 12 paperclips.',
+            'Create a device that sorts two different-sized objects automatically.'
+          ]
+        },
+        hybrid: {
+          primary: [
+            'Pick up a spoon and act out 5 silly things it could be (like a microphone or oar)!',
+            'Build a silly hat from 1 piece of paper and tell a 1-sentence story about it.',
+            'Make a funny animal out of 3 objects and give it a superpower!',
+            'Draw a squiggle and take turns turning it into a crazy invention!'
+          ],
+          div1: [
+            'Take a ruler and a cup: pass them around and demonstrate creative new inventions!',
+            'Build a tiny creature from foil/paper, then name all the places it hides.',
+            'Hold up a rubber band and act out creative uses while naming them!',
+            'Create a 3-object "time machine" and describe where each button takes you.'
+          ],
+          div2: [
+            'Assemble a mystery gadget from 4 random items, then pitch it like a TV commercial!',
+            'Use a paperclip and a sticky note to demonstrate 10 wildly different functions.',
+            'Build a mini set piece in 1 minute, then rapid-fire creative puns about it.',
+            'Transform a plain tube into a prop and act out a 1-line scene for each use.'
+          ],
+          div3: [
+            'Build an abstract sculpture in 60 seconds, then give it creative museum titles & backstories.',
+            'Use 3 everyday objects to demonstrate metaphorical concepts (e.g., "gravity", "irony").',
+            'Create a working mini-mechanism, then rapid-fire unexpected industries that need it.',
+            'Construct a character mask in 1 minute and improvise 10 witty one-liners in character.'
           ]
         }
-      },
-      div1: {
-        label: "Division I (3–5)",
-        tip: "🚀 Div I Tip: Go past your first 5 obvious answers! Judges award 5 points for creative twists, puns, and unexpected uses.",
-        thinkSec: 60,
-        goSec: 180,
-        spont: {
-          verbal: [
-            "Name things that have holes—and give them a creative twist or pun!",
-            "What are unexpected things a squirrel might be thinking when it crosses the road?",
-            "Name things that open and close, from tiny objects to giant ideas."
-          ],
-          handson: [
-            "Using 10 straws, 12 inches of tape, and 2 paper clips, build a cantilever that reaches as far past the table edge as possible.",
-            "Design a paper launcher that moves a cotton ball into three different target zones."
-          ],
-          hybrid: [
-            "Build a 'Time Machine' out of 4 random objects and tell a 1-minute story where every teammate plays a character.",
-            "Turn a plain cardboard box into 3 different inventions and demonstrate each one."
-          ]
+      };
+
+      const SCRAP_ITEMS = [
+        '🧻 Cardboard Tube', '📎 Paper Clips', '✨ Aluminum Foil', '🏊 Pool Noodle',
+        '🩹 Duct Tape', '🗄️ Old Drawer Slides', '🍾 Plastic Bottles', '🥚 Egg Carton',
+        '💿 Old CDs', '🧶 Yarn & String', '📦 Cereal Box', '🎈 Rubber Bands',
+        '🥢 Craft Sticks', '🧦 Mismatched Socks', '📰 Newspaper', '🥤 Paper Cups'
+      ];
+
+      const SCRAP_CHALLENGES = [
+        'Turn these 3 items into a dramatic costume piece or moving prop!',
+        'Build a surprising sound-effect machine for your skit!',
+        'Invent a dual-purpose set piece that flips from Day to Night!',
+        'Design a lightweight, high-impact vehicle accessory or mechanism!',
+        'Create a funny character sidekick that interacts with your team!'
+      ];
+
+      const STYLE_CATEGORIES = [
+        { id: 'costumes', icon: '👗', title: 'Costumes', placeholder: 'How do your kid-made costumes show character personality?' },
+        { id: 'scenery', icon: '🖼️', title: 'Scenery & Props', placeholder: 'What clever backdrop or transforming prop steals the show?' },
+        { id: 'music', icon: '🎵', title: 'Music & Sound', placeholder: 'Original jingle, live sound effects, or recycled instruments?' },
+        { id: 'movement', icon: '💃', title: 'Movement', placeholder: 'Synchronized entrance, funny walk, or dramatic freeze-frame?' },
+        { id: 'surprise', icon: '🎉', title: 'Surprise Factor', placeholder: 'What unexpected "Whoa!" moment will make judges smile?' }
+      ];
+
+      const TEAM_ROLES = [
+        { icon: '👑', title: 'Team Captain', desc: 'Makes sure every voice is heard and keeps the team positive!' },
+        { icon: '📝', title: 'Idea Secretary', desc: 'Writes down every wild idea—no idea is too silly!' },
+        { icon: '⏱️', title: 'Timekeeper', desc: 'Watches the clock for Spontaneous Sprints and the 8-minute limit!' },
+        { icon: '🃏', title: 'Wild-Card Thinker', desc: 'Challenges the team to flip ideas upside down and add puns!' },
+        { icon: '🎨', title: 'Style Scout', desc: 'Spots awesome ways to use recyclables, color, and sound!' }
+      ];
+
+      const WINNING_HABITS = [
+        { id: 'kidmade', label: '100% Kid-Made! (No Outside Assistance / adult help)' },
+        { id: 'heard', label: 'Everyone’s ideas were heard in the No Criticism Zone' },
+        { id: 'under8', label: 'Practiced keeping our skit under 8 minutes' },
+        { id: 'ranatra', label: 'Took a bold creative risk (Ranatra Fusca spirit!)' }
+      ];
+
+      const BADGE_DEFS = [
+        { id: 'wild', icon: '💡', name: 'Wild Thinker', desc: 'Add 3 ideas to the Idea Wall', goal: 3 },
+        { id: 'piggyback', icon: '🌀', name: 'Piggyback Pro', desc: 'Twist/piggyback 2 ideas', goal: 2 },
+        { id: 'sprint', icon: '⚡', name: 'Spontaneous Star', desc: 'Complete 1 Spontaneous Sprint', goal: 1 },
+        { id: 'scrap', icon: '♻️', name: 'Scrap Genius', desc: 'Spin the Scrap Lab 2 times', goal: 2 },
+        { id: 'captain', icon: '👑', name: 'Team Captain', desc: 'Check off 2 Winning Habits', goal: 2 }
+      ];
+
+      const CARD_COLORS = [
+        'bg-amber-50 border-amber-300',
+        'bg-sky-50 border-sky-300',
+        'bg-pink-50 border-pink-300',
+        'bg-emerald-50 border-emerald-300',
+        'bg-purple-50 border-purple-300'
+      ];
+
+      /* =========================================================
+         2. APPLICATION STATE & PERSISTENCE
+         ========================================================= */
+      const STORAGE_KEY = 'odysseySparkState_v1';
+
+      const defaultState = {
+        division: 'div1',
+        onboarded: false,
+        activeTab: 'storm',
+        selectedTrack: 'vehicle',
+        points: 0,
+        streak: 1,
+        ideas: [],
+        styleNotes: { costumes: '', scenery: '', music: '', movement: '', surprise: '' },
+        habits: { kidmade: false, heard: false, under8: false, ranatra: false },
+        stats: {
+          ideasAdded: 0,
+          piggybacks: 0,
+          sprintsCompleted: 0,
+          scrapSpins: 0
+        },
+        unlockedBadges: []
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            styleNotes: { ...defaultState.styleNotes, ...(parsed.styleNotes || {}) },
+            habits: { ...defaultState.habits, ...(parsed.habits || {}) },
+            stats: { ...defaultState.stats, ...(parsed.stats || {}) }
+          };
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return JSON.parse(JSON.stringify(defaultState));
         }
-      },
-      div2: {
-        label: "Division II (6–8)",
-        tip: "⚡ Div II Tip: Tie your Style elements directly into your Long-Term story, and practice Spontaneous signals so nobody interrupts!",
-        thinkSec: 60,
-        goSec: 240,
-        spont: {
-          verbal: [
-            "Name things that travel in circles—bonus creativity for metaphors, wordplay, and science connections!",
-            "If everyday kitchen tools formed a secret society, what would their rules or jobs be?",
-            "Name things that leave a trace behind—literal, emotional, or imaginative."
-          ],
-          handson: [
-            "Using 15 spaghetti sticks, 10 mini-marshmallows, and 1 meter of string, suspend a paper cup at least 12 inches off the table.",
-            "Build a sorting track from index cards and tape that separates a marble from a ping-pong ball."
-          ],
-          hybrid: [
-            "Create a museum exhibit for an 'Artifact from the Year 3026' using scrap materials and give a 2-minute tour.",
-            "Build a tiny stage prop and improvise a courtroom trial where an inanimate object is the defendant."
-          ]
-        }
-      },
-      div3: {
-        label: "Division III (9–12)",
-        tip: "🏆 Div III Tip: Maximize risk-taking and cohesion—combine clever engineering with sharp humor, layered callbacks, and backup plans.",
-        thinkSec: 60,
-        goSec: 300,
-        spont: {
-          verbal: [
-            "Name things that are 'lighter than they look'—push for double meanings, paradoxes, and satirical twists.",
-            "What are unconventional ways to measure time without using any clock or calendar?",
-            "Name things that bridge two worlds—physical, literary, scientific, or cultural."
-          ],
-          handson: [
-            "Construct a self-supporting structure from 8 sheets of paper and 12 inches of masking tape that supports weight while spanning a 10-inch gap.",
-            "Engineer a chain-reaction device with at least 3 distinct energy transfers using only desk supplies."
-          ],
-          hybrid: [
-            "Design a minimalist wearable prop in 2 minutes, then perform a 2-minute pitch to skeptical 'intergalactic investors.'",
-            "Create a 3-piece visual metaphor out of foil and pipe cleaners and narrate an original fable around it."
-          ]
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save state:', err);
         }
       }
-    };
 
-    const TWISTS = [
-      "Make it 10x BIGGER — or tiny enough to fit in a pocket!",
-      "Flip it upside down: what if the villain is actually helping?",
-      "Add a musical or sound-effect twist using homemade instruments!",
-      "Combine it with cardboard hinges so it transforms on stage!",
-      "Add a running joke or pun that comes back 3 times!",
-      "What if it had to work with ZERO electricity — only strings, gravity, or teamwork?"
-    ];
+      /* =========================================================
+         3. SPARKY MASCOT & CELEBRATION EFFECTS
+         ========================================================= */
+      function sparkyReact(message, mood = 'happy') {
+        const speechEl = document.getElementById('sparkySpeech');
+        const container = document.getElementById('sparkyContainer');
+        const mouth = document.getElementById('sparkyMouth');
 
-    const JUNK_REELS = {
-      items: ["Cardboard Tubes", "Pool Noodles", "Bubble Wrap", "Egg Cartons", "Plastic Bottles", "Old Bed Sheets", "Cereal Boxes", "Aluminum Foil", "Newspaper Rolls"],
-      actions: ["Fold & Hinge", "Weave & Braid", "Paint Metallic", "Cut into Silhouettes", "Spin on a Dowel", "Layer for 3D Texture", "Connect with Zip Ties", "Turn into a Puppet"],
-      roles: ["Secret Trapdoor", "Giant Boss Costume", "Transforming Backdrop", "Homemade Sound Machine", "Rolling Vehicle Shell", "Glowing Magic Prop", "Pop-Up Story Book"]
-    };
+        speechEl.textContent = message;
 
-    const TEAM_ROLES = [
-      { name: "⏱️ Timekeeper", desc: "Watches the clock and gives friendly 1-minute and 30-second heads-ups." },
-      { name: "📣 Chief Encourager", desc: "Protects the No Criticism Zone and cheers on quiet teammates." },
-      { name: "📝 Idea Scribe", desc: "Captures every wild idea and sketch before it floats away." },
-      { name: "🎲 Wildcard Twister", desc: "Asks 'What if we flipped it?' when the team gets stuck." },
-      { name: "♻️ Scrap Boss", desc: "Tracks recycled materials, tape, and budget limits." },
-      { name: "🧐 Judge-Eye", desc: "Double-checks the Problem rules so the team doesn't miss easy points." }
-    ];
-
-    const HABITS = [
-      { id: "kidmade", title: "100% Kid-Made (No Outside Assistance!)", desc: "Every idea, prop, stitch, and line comes from the team." },
-      { id: "rules", title: "Read the Problem & Scoring Twice", desc: "We checked every required item and max cost/time limit." },
-      { id: "backup", title: "Plan B Ready", desc: "If a prop jams or someone forgets a line, we know how to improvise!" },
-      { id: "styletie", title: "Style Ties Together", desc: "Costumes, set, and humor all feel like one awesome world." },
-      { id: "everyone", title: "Every Voice Heard", desc: "Each teammate has a spotlight moment in ideas and performance." },
-      { id: "spontrep", title: "Spontaneous Warm-Up Done", desc: "We practiced listening, not interrupting, and going past common answers." }
-    ];
-
-    const DEFAULT_STATE = {
-      division: "div1",
-      track: "Problem 1: Vehicle",
-      ideas: [],
-      spontMode: "verbal",
-      spontPromptIndex: 0,
-      spontCommon: 0,
-      spontCreative: 0,
-      debrief: "",
-      style: { costumes: "", set: "", humor: "", sound: "", wow: "" },
-      habits: {},
-      spinsCount: 0,
-      twistsCount: 0,
-      fxEnabled: true
-    };
-
-    let state = loadState();
-    let timerInterval = null;
-    let timerPhase = "think"; // 'think' | 'go'
-    let secondsLeft = DIVISIONS[state.division].thinkSec;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderTrophies();
-    }
-
-    // --- Sparky Reactions & Fireworks ---
-    const cheerEl = document.getElementById("cheer-bubble");
-    const sparkyWrap = document.getElementById("sparky-btn");
-    const sparkyMouth = document.getElementById("sparky-mouth");
-    let cheerTimeout = null;
-
-    function sparkyReact(message, celebrate = false) {
-      cheerEl.textContent = message;
-      cheerEl.classList.add("show");
-      sparkyWrap.classList.remove("bounce");
-      void sparkyWrap.offsetWidth;
-      sparkyWrap.classList.add("bounce");
-      sparkyMouth.setAttribute("d", celebrate ? "M46 66 Q60 85 74 66" : "M49 69 Q60 79 71 69");
-
-      clearTimeout(cheerTimeout);
-      cheerTimeout = setTimeout(() => {
-        cheerEl.classList.remove("show");
-        sparkyMouth.setAttribute("d", "M49 69 Q60 79 71 69");
-      }, 2200);
-
-      if (celebrate && state.fxEnabled) {
-        launchConfetti();
-        playChime();
-      }
-    }
-
-    function playChime(freq = 587) {
-      if (!state.fxEnabled) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.26);
-      } catch {}
-    }
-
-    // Lightweight Canvas Confetti / Fireworks
-    const canvas = document.getElementById("fx-canvas");
-    const ctx2d = canvas.getContext("2d");
-    let particles = [];
-    let animId = null;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    function launchConfetti() {
-      const colors = ["#ff6b35", "#2ec4b6", "#ffbf00", "#7c3aed", "#ec4899", "#10b981"];
-      const cx = window.innerWidth * (0.3 + Math.random() * 0.4);
-      const cy = window.innerHeight * 0.28;
-      for (let i = 0; i < 42; i++) {
-        const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.2;
-        const speed = 3 + Math.random() * 5.5;
-        particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2,
-          size: 5 + Math.random() * 5,
-          color: colors[i % colors.length],
-          life: 65 + Math.random() * 25
-        });
-      }
-      if (!animId) animateParticles();
-    }
-
-    function animateParticles() {
-      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-      particles = particles.filter(p => p.life > 0);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.16;
-        p.life -= 1;
-        ctx2d.globalAlpha = Math.max(0, p.life / 80);
-        ctx2d.fillStyle = p.color;
-        ctx2d.beginPath();
-        ctx2d.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
-        ctx2d.fill();
-      }
-      ctx2d.globalAlpha = 1;
-      if (particles.length > 0) {
-        animId = requestAnimationFrame(animateParticles);
-      } else {
-        animId = null;
-      }
-    }
-
-    // --- Render Division ---
-    function renderDivision() {
-      document.querySelectorAll("#division-pills .pill").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.div === state.division);
-      });
-      document.getElementById("division-tip").textContent = DIVISIONS[state.division].tip;
-      renderSpontPrompt();
-      resetTimer(false);
-    }
-
-    document.querySelectorAll("#division-pills .pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.division = btn.dataset.div;
-        state.spontPromptIndex = 0;
-        saveState();
-        renderDivision();
-        sparkyReact(`Switched to ${DIVISIONS[state.division].label}!`, false);
-      });
-    });
-
-    // --- Tabs ---
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    // --- TAB 1: Ideas ---
-    const trackSelect = document.getElementById("problem-track");
-    trackSelect.value = state.track;
-    trackSelect.addEventListener("change", () => {
-      state.track = trackSelect.value;
-      saveState();
-      sparkyReact("Problem track updated!");
-    });
-
-    function renderIdeas() {
-      const grid = document.getElementById("sticky-grid");
-      document.getElementById("idea-count-label").textContent =
-        `${state.ideas.length} idea${state.ideas.length === 1 ? "" : "s"} on the board`;
-
-      if (state.ideas.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px; color:var(--muted);">No ideas yet! Drop your first wild thought above — remember, NO criticism allowed! 🚀</div>`;
-        return;
-      }
-
-      grid.innerHTML = state.ideas.map(item => `
-        <div class="sticky ${item.type === "creative" ? "creative" : ""}">
-          <div class="sticky-text">${escapeHtml(item.text)}</div>
-          <div class="sticky-meta">
-            <span class="badge ${item.type === "creative" ? "badge-creative" : "badge-common"}">
-              ${item.type === "creative" ? "✨ Creative (5pt)" : "👍 Common (1pt)"}
-            </span>
-            <div class="sticky-actions">
-              <button class="mini-btn" onclick="toggleIdeaType('${item.id}')" title="Switch Common/Creative">⇄</button>
-              <button class="mini-btn" onclick="deleteIdea('${item.id}')" title="Remove">✕</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    document.getElementById("idea-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const input = document.getElementById("idea-input");
-      const type = document.getElementById("idea-type").value;
-      const text = input.value.trim();
-      if (!text) return;
-
-      state.ideas.unshift({ id: String(Date.now()), text, type });
-      input.value = "";
-      saveState();
-      renderIdeas();
-      sparkyReact(type === "creative" ? "5-Point Creative Spark! ✨" : "Great starter idea! 👍", type === "creative");
-    });
-
-    window.toggleIdeaType = function(id) {
-      const item = state.ideas.find(i => i.id === id);
-      if (!item) return;
-      item.type = item.type === "creative" ? "common" : "creative";
-      saveState();
-      renderIdeas();
-      if (item.type === "creative") sparkyReact("Upgraded to Creative! ✨", true);
-    };
-
-    window.deleteIdea = function(id) {
-      state.ideas = state.ideas.filter(i => i.id !== id);
-      saveState();
-      renderIdeas();
-    };
-
-    document.getElementById("twist-btn").addEventListener("click", () => {
-      const box = document.getElementById("twist-box");
-      const twist = TWISTS[Math.floor(Math.random() * TWISTS.length)];
-      let baseText = "your current Long-Term idea";
-      if (state.ideas.length > 0) {
-        const pick = state.ideas[Math.floor(Math.random() * state.ideas.length)];
-        baseText = `"${escapeHtml(pick.text)}"`;
-      }
-      box.innerHTML = `<strong>🎲 Piggyback Twist!</strong> Take ${baseText} and try this: <em>${twist}</em>`;
-      box.classList.add("show");
-      state.twistsCount = (state.twistsCount || 0) + 1;
-      saveState();
-      sparkyReact("Ooh, awesome twist! 🌀", true);
-    });
-
-    // --- TAB 2: Spontaneous ---
-    document.querySelectorAll("[data-spont]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.spontMode = btn.dataset.spont;
-        state.spontPromptIndex = 0;
-        saveState();
-        renderSpontPrompt();
-      });
-    });
-
-    function renderSpontPrompt() {
-      document.querySelectorAll("[data-spont]").forEach(b => {
-        b.classList.toggle("active", b.dataset.spont === state.spontMode);
-      });
-      const list = DIVISIONS[state.division].spont[state.spontMode];
-      const idx = state.spontPromptIndex % list.length;
-      const titles = { verbal: "🗣️ Verbal Challenge", handson: "🛠️ Hands-On Challenge", hybrid: "🎭 Hybrid Challenge" };
-      document.getElementById("spont-title").textContent = `${titles[state.spontMode]} (${DIVISIONS[state.division].label})`;
-      document.getElementById("spont-prompt").textContent = list[idx];
-      document.getElementById("common-count").textContent = state.spontCommon;
-      document.getElementById("creative-count").textContent = state.spontCreative;
-    }
-
-    document.getElementById("new-prompt-btn").addEventListener("click", () => {
-      state.spontPromptIndex += 1;
-      saveState();
-      renderSpontPrompt();
-      sparkyReact("Fresh challenge loaded! ⚡");
-    });
-
-    document.getElementById("speak-prompt-btn").addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(document.getElementById("spont-prompt").textContent);
-      window.speechSynthesis.speak(utter);
-    });
-
-    document.getElementById("add-common-btn").addEventListener("click", () => {
-      state.spontCommon += 1;
-      saveState();
-      renderSpontPrompt();
-      playChime(440);
-    });
-
-    document.getElementById("add-creative-btn").addEventListener("click", () => {
-      state.spontCreative += 1;
-      saveState();
-      renderSpontPrompt();
-      sparkyReact("+5 Creative Answer! 🌟", true);
-    });
-
-    const debriefEl = document.getElementById("debrief-notes");
-    debriefEl.value = state.debrief || "";
-    debriefEl.addEventListener("input", () => {
-      state.debrief = debriefEl.value;
-      saveState();
-    });
-
-    // Timer
-    function updateTimerUI() {
-      const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-      const secs = String(secondsLeft % 60).padStart(2, "0");
-      const clock = document.getElementById("timer-clock");
-      clock.textContent = `${mins}:${secs}`;
-      clock.classList.toggle("warn", secondsLeft <= 30 && secondsLeft > 0);
-      document.getElementById("timer-phase").textContent =
-        timerPhase === "think" ? "Phase 1: Think Time" : "Phase 2: Go Time!";
-    }
-
-    function resetTimer(clear = true) {
-      if (clear && timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      timerPhase = "think";
-      secondsLeft = DIVISIONS[state.division].thinkSec;
-      updateTimerUI();
-    }
-
-    document.getElementById("timer-start-btn").addEventListener("click", () => {
-      if (timerInterval) return;
-      timerInterval = setInterval(() => {
-        if (secondsLeft > 0) {
-          secondsLeft -= 1;
-          updateTimerUI();
-          if (secondsLeft === 60) sparkyReact("⏰ 1 minute left!");
-          if (secondsLeft === 30) { sparkyReact("🔥 30 seconds left!"); playChime(660); }
-        } else if (timerPhase === "think") {
-          timerPhase = "go";
-          secondsLeft = DIVISIONS[state.division].goSec;
-          updateTimerUI();
-          sparkyReact("GO TIME! 🚀", true);
+        // Change Sparky's mouth expression
+        if (mood === 'excited' || mood === 'celebrating') {
+          mouth.setAttribute('d', 'M49 60 Q60 76 71 60 Z');
+          mouth.setAttribute('fill', '#FFFFFF');
+        } else if (mood === 'thinking') {
+          mouth.setAttribute('d', 'M53 65 Q60 63 67 65');
+          mouth.setAttribute('fill', 'none');
         } else {
-          clearInterval(timerInterval);
-          timerInterval = null;
-          sparkyReact("Time's up — awesome sprint! 🎉", true);
+          mouth.setAttribute('d', 'M51 62 Q60 72 69 62');
+          mouth.setAttribute('fill', 'none');
         }
-      }, 1000);
-    });
 
-    document.getElementById("timer-pause-btn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    });
-
-    document.getElementById("timer-switch-btn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      if (timerPhase === "think") {
-        timerPhase = "go";
-        secondsLeft = DIVISIONS[state.division].goSec;
-      } else {
-        timerPhase = "think";
-        secondsLeft = DIVISIONS[state.division].thinkSec;
+        // Trigger jump animation
+        container.classList.remove('sparky-jump');
+        void container.offsetWidth; // reflow
+        container.classList.add('sparky-jump');
       }
-      updateTimerUI();
-    });
 
-    document.getElementById("timer-reset-btn").addEventListener("click", () => resetTimer(true));
+      function spawnCheerBubble(text, x, y, color = '#7C3AED') {
+        const el = document.createElement('div');
+        el.className = 'cheer-bubble text-xl sm:text-2xl';
+        el.textContent = text;
+        el.style.color = color;
+        el.style.left = `${Math.min(Math.max(x || window.innerWidth / 2, 60), window.innerWidth - 120)}px`;
+        el.style.top = `${Math.min(Math.max(y || window.innerHeight / 2, 80), window.innerHeight - 100)}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
 
-    // --- TAB 3: Style & Scrap Lab ---
-    let currentJunk = ["Cardboard Tubes", "Fold & Hinge", "Secret Trapdoor"];
-    document.getElementById("spin-junk-btn").addEventListener("click", () => {
-      currentJunk = [
-        JUNK_REELS.items[Math.floor(Math.random() * JUNK_REELS.items.length)],
-        JUNK_REELS.actions[Math.floor(Math.random() * JUNK_REELS.actions.length)],
-        JUNK_REELS.roles[Math.floor(Math.random() * JUNK_REELS.roles.length)]
-      ];
-      document.getElementById("reel-1").textContent = currentJunk[0];
-      document.getElementById("reel-2").textContent = currentJunk[1];
-      document.getElementById("reel-3").textContent = currentJunk[2];
-      state.spinsCount = (state.spinsCount || 0) + 1;
-      saveState();
-      sparkyReact("Junk-to-Genius unlocked! ♻️", true);
-    });
+      function burstConfetti(x, y, count = 24) {
+        const colors = ['#FFD93D', '#FF8400', '#FF5E7E', '#7B61FF', '#2EC4B6', '#38BDF8'];
+        const originX = x || window.innerWidth / 2;
+        const originY = y || window.innerHeight / 3;
 
-    document.getElementById("save-junk-idea-btn").addEventListener("click", () => {
-      const text = `Upcycle ${currentJunk[0]} → ${currentJunk[1]} → ${currentJunk[2]}`;
-      state.ideas.unshift({ id: String(Date.now()), text, type: "creative" });
-      saveState();
-      renderIdeas();
-      sparkyReact("Sent to Idea Board! 📌", true);
-    });
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.left = `${originX}px`;
+          piece.style.top = `${originY}px`;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 60 + Math.random() * 140;
+          piece.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          piece.style.setProperty('--ty', `${Math.sin(angle) * dist + 40}px`);
+          piece.style.setProperty('--rot', `${(Math.random() - 0.5) * 720}deg`);
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 1000);
+        }
+      }
 
-    ["costumes", "set", "humor", "sound", "wow"].forEach(key => {
-      const el = document.getElementById("style-" + key);
-      el.value = state.style[key] || "";
-      el.addEventListener("input", () => {
-        state.style[key] = el.value;
+      function showToast(msg) {
+        const toast = document.getElementById('toastBox');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function addPoints(pts, label, evt) {
+        state.points += pts;
+        const x = evt && evt.clientX ? evt.clientX : window.innerWidth / 2;
+        const y = evt && evt.clientY ? evt.clientY : 160;
+        if (pts > 0) {
+          spawnCheerBubble(label || `+${pts} pts!`, x, y, pts >= 5 ? '#DB2777' : '#0284C7');
+        }
+        updateHeaderAndMeter();
+        checkBadges();
         saveState();
-      });
-    });
-
-    // --- TAB 4: Team & Badges ---
-    document.getElementById("spin-role-btn").addEventListener("click", () => {
-      const role = TEAM_ROLES[Math.floor(Math.random() * TEAM_ROLES.length)];
-      const name = document.getElementById("teammate-name").value.trim();
-      const who = name ? `${escapeHtml(name)} is the ` : "Assigned Role: ";
-      document.getElementById("role-result").innerHTML = `
-        <div>
-          <strong style="font-size:1.1rem;">${who}${role.name}</strong>
-          <div style="font-size:0.9rem; color:var(--muted); margin-top:4px;">${role.desc}</div>
-        </div>
-      `;
-      sparkyReact("Awesome team role! 🎡", true);
-    });
-
-    function renderHabits() {
-      const list = document.getElementById("habits-list");
-      let doneCount = 0;
-      list.innerHTML = HABITS.map(h => {
-        const checked = !!state.habits[h.id];
-        if (checked) doneCount++;
-        return `
-          <label class="check-item ${checked ? "done" : ""}">
-            <input type="checkbox" data-habit="${h.id}" ${checked ? "checked" : ""} />
-            <div>
-              <strong>${h.title}</strong>
-              <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">${h.desc}</div>
-            </div>
-          </label>
-        `;
-      }).join("");
-
-      document.getElementById("habits-progress").textContent = `${doneCount} / ${HABITS.length} Complete`;
-
-      list.querySelectorAll("input[data-habit]").forEach(cb => {
-        cb.addEventListener("change", () => {
-          state.habits[cb.dataset.habit] = cb.checked;
-          saveState();
-          renderHabits();
-          if (cb.checked) sparkyReact("Winning habit checked! ✅", true);
-        });
-      });
-    }
-
-    function renderTrophies() {
-      const styleFilled = Object.values(state.style).filter(v => v.trim().length > 0).length;
-      const habitsDone = Object.values(state.habits).filter(Boolean).length;
-
-      const badges = [
-        { icon: "💡", name: "Idea Stormer", desc: "Add 3+ ideas to the board", unlocked: state.ideas.length >= 3 },
-        { icon: "✨", name: "5-Point Thinker", desc: "Log 3+ Creative answers or ideas", unlocked: (state.spontCreative + state.ideas.filter(i => i.type === "creative").length) >= 3 },
-        { icon: "♻️", name: "Scrap Wizard", desc: "Spin the Junk-to-Genius lab", unlocked: (state.spinsCount || 0) >= 1 },
-        { icon: "🎨", name: "Style Star", desc: "Fill out 2+ Style Boosters", unlocked: styleFilled >= 2 },
-        { icon: "🏆", name: "100% Kid-Made", desc: "Check off 4+ Winning Habits", unlocked: habitsDone >= 4 }
-      ];
-
-      document.getElementById("trophy-grid").innerHTML = badges.map(b => `
-        <div class="trophy ${b.unlocked ? "unlocked" : ""}">
-          <div class="trophy-icon">${b.icon}</div>
-          <div class="trophy-name">${b.name}</div>
-          <div class="trophy-desc">${b.unlocked ? "Unlocked! 🎉" : b.desc}</div>
-        </div>
-      `).join("");
-    }
-
-    // --- Team Sheet Export & Reset ---
-    function buildSummaryText() {
-      const lines = [
-        "=== ODYSSEY SPARK — TEAM BRAINSTORM SHEET ===",
-        `Division: ${DIVISIONS[state.division].label}`,
-        `Problem Track: ${state.track}`,
-        "",
-        "--- WILD IDEA STORM ---",
-        ...(state.ideas.length ? state.ideas.map((i, idx) => `${idx + 1}. [${i.type === "creative" ? "Creative 5pt" : "Common 1pt"}] ${i.text}`) : ["(No ideas yet)"]),
-        "",
-        "--- SPONTANEOUS SPRINT ---",
-        `Common Answers (+1): ${state.spontCommon}`,
-        `Creative Answers (+5): ${state.spontCreative}`,
-        `Total Score: ${state.spontCommon + state.spontCreative * 5} pts`,
-        `Team Debrief: ${state.debrief || "(None yet)"}`,
-        "",
-        "--- STYLE BOOSTERS ---",
-        `Costumes: ${state.style.costumes || "-"}`,
-        `Set & Props: ${state.style.set || "-"}`,
-        `Humor & Wordplay: ${state.style.humor || "-"}`,
-        `Music & Sound: ${state.style.sound || "-"}`,
-        `Signature Wow Moment: ${state.style.wow || "-"}`,
-        "",
-        "--- 100% KID-MADE CHECKLIST ---",
-        ...HABITS.map(h => `[${state.habits[h.id] ? "x" : " "}] ${h.title}`)
-      ];
-      return lines.join("\n");
-    }
-
-    const summaryModal = document.getElementById("summary-modal");
-    document.getElementById("open-summary-btn").addEventListener("click", () => {
-      document.getElementById("summary-text").textContent = buildSummaryText();
-      summaryModal.classList.add("open");
-    });
-    document.getElementById("close-summary-btn").addEventListener("click", () => summaryModal.classList.remove("open"));
-    document.getElementById("copy-summary-btn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(buildSummaryText());
-      sparkyReact("Copied Team Sheet! 📋", true);
-    });
-    document.getElementById("download-summary-btn").addEventListener("click", () => {
-      const blob = new Blob([buildSummaryText()], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "odyssey-spark-team-sheet.txt";
-      a.click();
-      URL.revokeObjectURL(url);
-      sparkyReact("Downloaded .txt! ⬇️", true);
-    });
-
-    const resetModal = document.getElementById("reset-modal");
-    document.getElementById("open-reset-btn").addEventListener("click", () => resetModal.classList.add("open"));
-    document.getElementById("cancel-reset-btn").addEventListener("click", () => resetModal.classList.remove("open"));
-    document.getElementById("confirm-reset-btn").addEventListener("click", () => {
-      state = structuredClone(DEFAULT_STATE);
-      saveState();
-      trackSelect.value = state.track;
-      debriefEl.value = "";
-      ["costumes", "set", "humor", "sound", "wow"].forEach(k => document.getElementById("style-" + k).value = "");
-      renderDivision();
-      renderIdeas();
-      renderHabits();
-      renderTrophies();
-      resetModal.classList.remove("open");
-      sparkyReact("Fresh slate! Let's invent! 🚀");
-    });
-
-    // Fireworks toggle & Sparky click
-    const fxBtn = document.getElementById("fx-toggle-btn");
-    function renderFxBtn() {
-      fxBtn.textContent = state.fxEnabled ? "🎆 Fireworks: ON" : "🎆 Fireworks: OFF";
-    }
-    fxBtn.addEventListener("click", () => {
-      state.fxEnabled = !state.fxEnabled;
-      saveState();
-      renderFxBtn();
-      if (state.fxEnabled) sparkyReact("Fireworks ON! 🎆", true);
-    });
-
-    sparkyWrap.addEventListener("click", () => {
-      const msg = DAILY_PRAISE[Math.floor(Math.random() * DAILY_PRAISE.length)];
-      sparkyReact(msg, true);
-    });
-
-    // Daily Rotating Praise
-    const dayIdx = new Date().getDate() % DAILY_PRAISE.length;
-    document.getElementById("daily-praise").textContent = DAILY_PRAISE[dayIdx];
-
-    // --- Floating Feedback Bubble (GitHub Issues) ---
-    const FEEDBACK_CONFIG = {
-      githubOwner: "am80t",
-      defaultRepo: "odyssey-spark"
-    };
-
-    function getFeedbackRepo() {
-      const host = window.location.hostname || "";
-      if (host.endsWith(".github.io")) {
-        const owner = host.split(".")[0] || FEEDBACK_CONFIG.githubOwner;
-        const pathSeg = (window.location.pathname || "").split("/").filter(Boolean)[0];
-        return { owner, repo: pathSeg || FEEDBACK_CONFIG.defaultRepo };
       }
-      return { owner: FEEDBACK_CONFIG.githubOwner, repo: FEEDBACK_CONFIG.defaultRepo };
-    }
 
-    let selectedFbType = "Feedback";
-    const feedbackModal = document.getElementById("feedback-modal");
+      /* =========================================================
+         4. HEADER, METER & BADGE ENGINE
+         ========================================================= */
+      function updateHeaderAndMeter() {
+        const div = DIVISIONS[state.division] || DIVISIONS.div1;
+        document.getElementById('navDivisionIcon').textContent = div.icon;
+        document.getElementById('navDivisionLabel').textContent = `${div.name.split(' ')[0]}: ${div.mode.split(' ')[0]}`;
+        document.getElementById('divisionModeBadge').textContent = `${div.icon} ${div.mode}`;
+        document.getElementById('streakCount').textContent = state.streak;
+        document.getElementById('totalPoints').textContent = state.points;
 
-    document.getElementById("open-feedback-btn").addEventListener("click", () => {
-      feedbackModal.classList.add("open");
-    });
+        // Creativity Meter Level
+        let levelName = 'Idea Spark';
+        let pct = Math.min(100, Math.max(5, (state.points / 100) * 100));
+        if (state.points >= 100) levelName = 'Ranatra Fusca Legend! 🏆';
+        else if (state.points >= 60) levelName = 'World Finals Contender 🚀';
+        else if (state.points >= 30) levelName = 'Creative Genius ⚡';
+        else if (state.points >= 10) levelName = 'Brainstorm Builder 💡';
 
-    document.getElementById("close-feedback-btn").addEventListener("click", () => {
-      feedbackModal.classList.remove("open");
-    });
+        document.getElementById('creativityLevelName').textContent = levelName;
+        document.getElementById('creativityBar').style.width = `${pct}%`;
+        document.getElementById('badgeCountText').textContent = `${state.unlockedBadges.length} / ${BADGE_DEFS.length}`;
+      }
 
-    feedbackModal.addEventListener("click", e => {
-      if (e.target === feedbackModal) feedbackModal.classList.remove("open");
-    });
+      function getBadgeProgress(badgeId) {
+        const checkedHabits = Object.values(state.habits).filter(Boolean).length;
+        switch (badgeId) {
+          case 'wild': return state.stats.ideasAdded;
+          case 'piggyback': return state.stats.piggybacks;
+          case 'sprint': return state.stats.sprintsCompleted;
+          case 'scrap': return state.stats.scrapSpins;
+          case 'captain': return checkedHabits;
+          default: return 0;
+        }
+      }
 
-    document.querySelectorAll("#fb-type-row .fb-type-pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedFbType = btn.dataset.fbtype;
-        document.querySelectorAll("#fb-type-row .fb-type-pill").forEach(b =>
-          b.classList.toggle("active", b === btn)
-        );
-      });
-    });
+      function checkBadges() {
+        let newlyUnlocked = false;
+        BADGE_DEFS.forEach((b) => {
+          const prog = getBadgeProgress(b.id);
+          if (prog >= b.goal && !state.unlockedBadges.includes(b.id)) {
+            state.unlockedBadges.push(b.id);
+            newlyUnlocked = true;
+            burstConfetti(window.innerWidth / 2, 180, 40);
+            sparkyReact(`WHOA! You unlocked the "${b.name}" badge! ${b.icon}`, 'celebrating');
+            showToast(`🏆 Badge Unlocked: ${b.name}!`);
+          }
+        });
+        if (newlyUnlocked) {
+          state.streak += 1;
+          saveState();
+          updateHeaderAndMeter();
+        }
+        renderTrophies();
+      }
 
-    function buildFeedbackPayload() {
-      const titleInput = document.getElementById("fb-title").value.trim() || "App Feedback";
-      const details = document.getElementById("fb-details").value.trim();
-      const who = document.getElementById("fb-name").value.trim() || "Anonymous";
-      const issueTitle = `[Odyssey Spark - ${selectedFbType}] ${titleInput}`;
-      const issueBody = [
-        `**Type:** ${selectedFbType}`,
-        `**Submitted By:** ${who}`,
-        `**Division Selected:** ${DIVISIONS[state.division].label}`,
-        `**Problem Track:** ${state.track}`,
-        "",
-        "**Details:**",
-        details || "(No details provided)"
-      ].join("\n");
-      return { issueTitle, issueBody };
-    }
+      /* =========================================================
+         5. DIVISION SELECTOR
+         ========================================================= */
+      function renderDivisionOptions() {
+        const grid = document.getElementById('divisionOptionsGrid');
+        grid.innerHTML = Object.values(DIVISIONS).map((d) => {
+          const isSelected = state.division === d.id;
+          return `
+            <button data-div="${d.id}" class="div-choice-btn btn-pop text-left p-4 rounded-2xl border-3 transition ${d.color} ${isSelected ? 'ring-4 ring-purple-500 scale-[1.02]' : 'opacity-90 hover:opacity-100'}">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-2xl">${d.icon}</span>
+                ${isSelected ? '<span class="text-xs font-extrabold bg-purple-600 text-white px-2.5 py-0.5 rounded-full">Selected</span>' : ''}
+              </div>
+              <div class="font-display text-lg font-bold">${d.name}</div>
+              <div class="text-xs font-extrabold uppercase opacity-80 mb-1">${d.mode}</div>
+              <p class="text-xs font-semibold opacity-90">${d.desc}</p>
+            </button>
+          `;
+        }).join('');
 
-    document.getElementById("feedback-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const { issueTitle, issueBody } = buildFeedbackPayload();
-      const { owner, repo } = getFeedbackRepo();
-      const labelMap = { Feedback: "enhancement", Question: "question", Bug: "bug" };
-      const label = labelMap[selectedFbType] || "feedback";
-      const url = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}&labels=${encodeURIComponent(label)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-      feedbackModal.classList.remove("open");
-      document.getElementById("feedback-form").reset();
-      sparkyReact("Thanks for the feedback! 💬", true);
-    });
+        grid.querySelectorAll('.div-choice-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.division = btn.dataset.div;
+            state.onboarded = true;
+            saveState();
+            closeModal('divisionModal');
+            updateHeaderAndMeter();
+            updateStormPromptTip();
+            loadSprintPrompt();
+            sparkyReact(DIVISIONS[state.division].sparkyWelcome, 'excited');
+            burstConfetti(window.innerWidth / 2, 150, 20);
+          });
+        });
+      }
 
-    document.getElementById("copy-feedback-btn").addEventListener("click", async () => {
-      const { issueTitle, issueBody } = buildFeedbackPayload();
-      await navigator.clipboard.writeText(`${issueTitle}\n\n${issueBody}`);
-      sparkyReact("Feedback copied! 📋", true);
-    });
+      /* =========================================================
+         6. TAB NAVIGATION
+         ========================================================= */
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        saveState();
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`tab-${tabId}`).classList.remove('hidden');
 
-    // Init
-    renderFxBtn();
-    renderDivision();
-    renderIdeas();
-    renderHabits();
-    renderTrophies();
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabId;
+          btn.className = active
+            ? 'tab-btn btn-pop p-3 sm:p-4 rounded-2xl border-3 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm bg-amber-400 text-slate-900 border-amber-500 shadow-[0_4px_0_#D97706]'
+            : 'tab-btn btn-pop p-3 sm:p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm bg-white text-slate-700 border-slate-200 hover:bg-amber-50';
+        });
+      }
+
+      /* =========================================================
+         7. TAB 1: WILD IDEA STORM
+         ========================================================= */
+      function renderTrackSelector() {
+        const container = document.getElementById('trackSelector');
+        container.innerHTML = PROBLEM_TRACKS.map((t) => {
+          const active = state.selectedTrack === t.id;
+          return `
+            <button data-track="${t.id}" class="track-btn btn-pop px-3.5 py-2 rounded-2xl text-sm font-bold border-2 ${
+              active
+                ? 'bg-purple-600 text-white border-purple-700 shadow-[0_3px_0_#4C1D95]'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50'
+            }">${t.label}</button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.track-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedTrack = btn.dataset.track;
+            saveState();
+            renderTrackSelector();
+          });
+        });
+      }
+
+      function updateStormPromptTip() {
+        const tips = DIVISIONS[state.division].stormTips;
+        const randomTip = tips[Math.floor(Math.random() * tips.length)];
+        document.getElementById('stormPromptTip').textContent = randomTip;
+      }
+
+      function renderIdeas() {
+        const grid = document.getElementById('ideaGrid');
+        const empty = document.getElementById('emptyIdeaState');
+        document.getElementById('ideaCount').textContent = state.ideas.length;
+
+        if (state.ideas.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = state.ideas.map((idea, idx) => {
+          const colorClass = CARD_COLORS[idx % CARD_COLORS.length];
+          const trackObj = PROBLEM_TRACKS.find((t) => t.id === idea.track) || PROBLEM_TRACKS[5];
+          const isCreative = idea.rating === 'creative';
+          const piggybacksHtml = (idea.piggybacks || []).map((pb) => `
+            <div class="mt-2 bg-white/80 border-l-4 border-purple-500 rounded-r-xl px-3 py-2 text-xs font-bold text-slate-700">
+              <span class="text-purple-700">🌀 Twist (${pb.twist.split(' ')[0]}):</span> ${escapeHtml(pb.text)}
+            </div>
+          `).join('');
+
+          return `
+            <div class="idea-card rounded-3xl border-3 p-4 shadow-sm flex flex-col justify-between gap-3 ${colorClass}">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-extrabold bg-white/80 px-2.5 py-1 rounded-full text-slate-700">${trackObj.label}</span>
+                  <button data-delete-id="${idea.id}" class="delete-idea-btn text-slate-400 hover:text-rose-600 font-bold text-sm px-1" title="Remove idea">✕</button>
+                </div>
+                <p class="font-display text-lg font-bold text-slate-800 leading-snug">${escapeHtml(idea.text)}</p>
+                ${piggybacksHtml}
+              </div>
+
+              <div class="pt-2 border-t border-black/10 flex flex-wrap items-center justify-between gap-2">
+                <!-- Common vs Creative Toggle -->
+                <button data-toggle-id="${idea.id}" class="toggle-rating-btn btn-pop px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 ${
+                  isCreative
+                    ? 'bg-purple-600 text-white border-purple-700'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-purple-50'
+                }">
+                  ${isCreative ? '🌟 Creative (5 pts)' : '👍 Common (1 pt)'}
+                </button>
+
+                <!-- Piggyback / Twist Button -->
+                <button data-twist-id="${idea.id}" class="open-twist-btn btn-pop bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-[0_2px_0_#B45309]">
+                  🌀 Piggyback / Twist!
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind card actions
+        grid.querySelectorAll('.toggle-rating-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const idea = state.ideas.find((i) => i.id === btn.dataset.toggleId);
+            if (!idea) return;
+            if (idea.rating === 'common') {
+              idea.rating = 'creative';
+              addPoints(4, '+5 Creative! 🌟', e);
+              sparkyReact('Ooh! Upgraded to a 5-point Creative idea! Judges LOVE unexpected twists!', 'excited');
+            } else {
+              idea.rating = 'common';
+              state.points = Math.max(0, state.points - 4);
+              updateHeaderAndMeter();
+              saveState();
+            }
+            renderIdeas();
+          });
+        });
+
+        grid.querySelectorAll('.open-twist-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openTwistModal(btn.dataset.twistId));
+        });
+
+        grid.querySelectorAll('.delete-idea-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.ideas = state.ideas.filter((i) => i.id !== btn.dataset.deleteId);
+            saveState();
+            renderIdeas();
+          });
+        });
+      }
+
+      // Piggyback / Twist Modal Logic
+      let currentTwistIdeaId = null;
+      let currentTwistPrompt = OM_TWISTS[0];
+
+      function openTwistModal(ideaId) {
+        const idea = state.ideas.find((i) => i.id === ideaId);
+        if (!idea) return;
+        currentTwistIdeaId = ideaId;
+        document.getElementById('twistOriginalText').textContent = idea.text;
+        rerollTwist();
+        document.getElementById('twistInput').value = '';
+        openModal('twistModal');
+        setTimeout(() => document.getElementById('twistInput').focus(), 100);
+      }
+
+      function rerollTwist() {
+        currentTwistPrompt = OM_TWISTS[Math.floor(Math.random() * OM_TWISTS.length)];
+        document.getElementById('twistPromptText').textContent = currentTwistPrompt;
+      }
+
+      /* =========================================================
+         8. TAB 2: SPONTANEOUS SPRINT
+         ========================================================= */
+      let sprintMode = 'verbal';
+      let sprintPromptIdx = 0;
+      let timerInterval = null;
+      let timerPhase = 'think'; // 'think' (60s) or 'go' (180s)
+      let timeLeft = 60;
+      let isTimerRunning = false;
+      let sprintStats = { common: 0, creative: 0, logs: [] };
+
+      function loadSprintPrompt() {
+        const list = SPRINT_PROMPTS[sprintMode][state.division] || SPRINT_PROMPTS[sprintMode].div1;
+        sprintPromptIdx = sprintPromptIdx % list.length;
+        const modeLabels = { verbal: '🗣️ Verbal Challenge', handson: '🛠️ Hands-On Challenge', hybrid: '⚡ Verbal + Hands-On' };
+        document.getElementById('sprintPromptBadge').textContent = modeLabels[sprintMode];
+        document.getElementById('sprintPromptText').textContent = list[sprintPromptIdx];
+      }
+
+      function updateTimerUI() {
+        const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+        const secs = String(timeLeft % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+
+        const maxTime = timerPhase === 'think' ? 60 : 180;
+        const pct = Math.max(0, (timeLeft / maxTime) * 100);
+        document.getElementById('timerProgressBar').style.width = `${pct}%`;
+
+        const phaseBadge = document.getElementById('timerPhaseBadge');
+        if (timerPhase === 'think') {
+          phaseBadge.textContent = '🧠 Phase 1: Think Time';
+          phaseBadge.className = 'px-3.5 py-1 rounded-full text-sm font-extrabold bg-amber-400 text-slate-900';
+        } else {
+          phaseBadge.textContent = '🚀 Phase 2: GO TIME!';
+          phaseBadge.className = 'px-3.5 py-1 rounded-full text-sm font-extrabold bg-emerald-400 text-slate-900';
+        }
+
+        // Friendly 1-min and 30-sec alerts
+        const alertBanner = document.getElementById('timerAlertBanner');
+        if (isTimerRunning && timerPhase === 'go' && timeLeft <= 30 && timeLeft > 0) {
+          alertBanner.textContent = '⏰ 30 Seconds Left! Go Wild!';
+          alertBanner.classList.remove('hidden');
+        } else if (isTimerRunning && timerPhase === 'go' && timeLeft <= 60 && timeLeft > 30) {
+          alertBanner.textContent = '⏱️ 1 Minute Remaining!';
+          alertBanner.classList.remove('hidden');
+        } else {
+          alertBanner.classList.add('hidden');
+        }
+
+        document.getElementById('timerStartPauseBtn').textContent = isTimerRunning ? '⏸️ Pause' : '▶️ Start Sprint';
+      }
+
+      function toggleTimer() {
+        if (isTimerRunning) {
+          clearInterval(timerInterval);
+          isTimerRunning = false;
+        } else {
+          document.getElementById('sprintDebriefCard').classList.add('hidden');
+          isTimerRunning = true;
+          timerInterval = setInterval(() => {
+            timeLeft--;
+            if (timeLeft <= 0) {
+              if (timerPhase === 'think') {
+                timerPhase = 'go';
+                timeLeft = 180;
+                sparkyReact('Think Time is up—GO TIME! Start logging your awesome answers!', 'excited');
+                burstConfetti(window.innerWidth / 2, 200, 18);
+              } else {
+                finishSprint();
+                return;
+              }
+            }
+            updateTimerUI();
+          }, 1000);
+        }
+        updateTimerUI();
+      }
+
+      function resetSprintTimer() {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        timerPhase = 'think';
+        timeLeft = 60;
+        sprintStats = { common: 0, creative: 0, logs: [] };
+        renderSprintLogs();
+        document.getElementById('sprintDebriefCard').classList.add('hidden');
+        updateTimerUI();
+      }
+
+      function logSprintAnswer(type, evt) {
+        const input = document.getElementById('sprintResponseInput');
+        const text = input.value.trim() || (type === 'creative' ? 'Creative Hit!' : 'Common Answer');
+        input.value = '';
+        if (type === 'creative') {
+          sprintStats.creative++;
+          addPoints(5, '+5 Creative! 🌟', evt);
+        } else {
+          sprintStats.common++;
+          addPoints(1, '+1 Common', evt);
+        }
+        sprintStats.logs.unshift({ type, text });
+        renderSprintLogs();
+      }
+
+      function renderSprintLogs() {
+        document.getElementById('sprintCommonCount').textContent = sprintStats.common;
+        document.getElementById('sprintCreativeCount').textContent = sprintStats.creative;
+        document.getElementById('sprintScoreTotal').textContent = sprintStats.common + sprintStats.creative * 5;
+
+        const list = document.getElementById('sprintLogList');
+        list.innerHTML = sprintStats.logs.slice(0, 12).map((l) => `
+          <span class="text-xs font-bold px-3 py-1 rounded-full ${
+            l.type === 'creative' ? 'bg-purple-200 text-purple-900' : 'bg-sky-100 text-sky-900'
+          }">
+            ${l.type === 'creative' ? '🌟' : '👍'} ${escapeHtml(l.text)}
+          </span>
+        `).join('');
+      }
+
+      function finishSprint() {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        updateTimerUI();
+
+        const totalAns = sprintStats.common + sprintStats.creative;
+        const totalPts = sprintStats.common + sprintStats.creative * 5;
+
+        document.getElementById('debriefTotal').textContent = totalAns;
+        document.getElementById('debriefCreative').textContent = sprintStats.creative;
+        document.getElementById('debriefPoints').textContent = totalPts;
+        document.getElementById('sprintDebriefCard').classList.remove('hidden');
+
+        state.stats.sprintsCompleted += 1;
+        saveState();
+        checkBadges();
+        burstConfetti(window.innerWidth / 2, 220, 35);
+        sparkyReact(`Awesome Spontaneous Sprint! You scored ${totalPts} points!`, 'celebrating');
+      }
+
+      /* =========================================================
+         9. TAB 3: STYLE & SCRAP LAB
+         ========================================================= */
+      let currentScrap = [SCRAP_ITEMS[0], SCRAP_ITEMS[1], SCRAP_ITEMS[2]];
+
+      function spinScrapLab(evt) {
+        const shuffled = [...SCRAP_ITEMS].sort(() => Math.random() - 0.5);
+        currentScrap = shuffled.slice(0, 3);
+        const challenge = SCRAP_CHALLENGES[Math.floor(Math.random() * SCRAP_CHALLENGES.length)];
+
+        document.getElementById('scrapItem1').textContent = currentScrap[0];
+        document.getElementById('scrapItem2').textContent = currentScrap[1];
+        document.getElementById('scrapItem3').textContent = currentScrap[2];
+        document.getElementById('scrapChallengeText').textContent = challenge;
+
+        state.stats.scrapSpins += 1;
+        addPoints(3, '♻️ Scrap Spin! +3', evt);
+        sparkyReact('Ooh! What can your team build with those 3 recycled treasures?', 'excited');
+      }
+
+      function renderStyleBoosters() {
+        const grid = document.getElementById('styleBoosterGrid');
+        grid.innerHTML = STYLE_CATEGORIES.map((cat) => `
+          <div class="bg-pink-50/70 border-2 border-pink-200 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center gap-2 font-display text-lg font-bold text-slate-800">
+              <span>${cat.icon}</span>
+              <span>${cat.title}</span>
+            </div>
+            <textarea
+              data-style-id="${cat.id}"
+              rows="3"
+              placeholder="${cat.placeholder}"
+              class="style-note-input w-full rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none p-2.5 text-sm font-semibold bg-white"
+            >${escapeHtml(state.styleNotes[cat.id] || '')}</textarea>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.style-note-input').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            state.styleNotes[ta.dataset.styleId] = ta.value;
+            saveState();
+          });
+        });
+      }
+
+      /* =========================================================
+         10. TAB 4: TEAM ROLES, HABITS & BADGES
+         ========================================================= */
+      let roleIdx = 0;
+
+      function spinTeamRole(evt) {
+        roleIdx = (roleIdx + 1 + Math.floor(Math.random() * (TEAM_ROLES.length - 1))) % TEAM_ROLES.length;
+        const role = TEAM_ROLES[roleIdx];
+        document.getElementById('roleSpinnerIcon').textContent = role.icon;
+        document.getElementById('roleSpinnerTitle').textContent = role.title;
+        document.getElementById('roleSpinnerDesc').textContent = role.desc;
+        spawnCheerBubble(`${role.icon} ${role.title}!`, evt.clientX, evt.clientY, '#7C3AED');
+        sparkyReact(`Awesome! Our next ${role.title} is ready to rock!`, 'happy');
+      }
+
+      function renderHabits() {
+        const list = document.getElementById('habitsList');
+        list.innerHTML = WINNING_HABITS.map((h) => {
+          const checked = !!state.habits[h.id];
+          return `
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ${
+              checked ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200 hover:bg-emerald-50/50'
+            }">
+              <input type="checkbox" data-habit-id="${h.id}" ${checked ? 'checked' : ''} class="habit-checkbox w-6 h-6 accent-emerald-500 rounded-lg cursor-pointer" />
+              <span class="text-sm font-bold ${checked ? 'text-emerald-900' : 'text-slate-700'}">${h.label}</span>
+            </label>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.habit-checkbox').forEach((cb) => {
+          cb.addEventListener('change', (e) => {
+            state.habits[cb.dataset.habitId] = cb.checked;
+            if (cb.checked) {
+              addPoints(5, '🌟 Kid-Made Habit! +5', e);
+              sparkyReact('YES! 100% Kid-Made teamwork is what Odyssey of the Mind is all about!', 'excited');
+            } else {
+              saveState();
+              renderTrophies();
+            }
+            renderHabits();
+          });
+        });
+      }
+
+      function renderTrophies() {
+        const grid = document.getElementById('trophyGrid');
+        grid.innerHTML = BADGE_DEFS.map((b) => {
+          const prog = getBadgeProgress(b.id);
+          const unlocked = state.unlockedBadges.includes(b.id);
+          const pct = Math.min(100, Math.round((prog / b.goal) * 100));
+          return `
+            <div class="rounded-2xl border-3 p-4 text-center space-y-2 transition ${
+              unlocked
+                ? 'bg-gradient-to-b from-amber-50 to-yellow-100 border-amber-400 shadow-md'
+                : 'bg-slate-50 border-slate-200 opacity-75'
+            }">
+              <div class="text-4xl ${unlocked ? '' : 'grayscale opacity-50'}">${b.icon}</div>
+              <div class="font-display font-bold text-base text-slate-800">${b.name}</div>
+              <p class="text-xs font-semibold text-slate-500">${b.desc}</p>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${unlocked ? 'bg-emerald-500' : 'bg-amber-400'}" style="width: ${pct}%;"></div>
+              </div>
+              <div class="text-xs font-extrabold ${unlocked ? 'text-emerald-700' : 'text-slate-500'}">
+                ${unlocked ? '✅ UNLOCKED!' : `${Math.min(prog, b.goal)} / ${b.goal}`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================
+         11. EXPORT & RESET MODALS
+         ========================================================= */
+      function buildExportText() {
+        const div = DIVISIONS[state.division];
+        const lines = [
+          `⚡ ODYSSEY SPARK — TEAM BRAINSTORMING SHEET ⚡`,
+          `Division: ${div.name} (${div.mode})`,
+          `Creativity Points: ${state.points} pts | Badges Unlocked: ${state.unlockedBadges.length}/${BADGE_DEFS.length}`,
+          `--------------------------------------------------`,
+          `\n💡 WILD IDEA WALL (${state.ideas.length} ideas):`
+        ];
+
+        if (state.ideas.length === 0) {
+          lines.push('  (No ideas added yet)');
+        } else {
+          state.ideas.forEach((idea, i) => {
+            const tag = idea.rating === 'creative' ? '[CREATIVE 5pt]' : '[Common 1pt]';
+            lines.push(`  ${i + 1}. ${tag} ${idea.text}`);
+            (idea.piggybacks || []).forEach((pb) => {
+              lines.push(`      ↳ Twist (${pb.twist}): ${pb.text}`);
+            });
+          });
+        }
+
+        lines.push(`\n🎨 STYLE BOOSTER NOTES:`);
+        STYLE_CATEGORIES.forEach((cat) => {
+          const note = (state.styleNotes[cat.id] || '').trim();
+          lines.push(`  - ${cat.title}: ${note || '(not filled yet)'}`);
+        });
+
+        lines.push(`\n🌟 100% KID-MADE HABITS:`);
+        WINNING_HABITS.forEach((h) => {
+          lines.push(`  [${state.habits[h.id] ? 'X' : ' '}] ${h.label}`);
+        });
+
+        return lines.join('\n');
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* =========================================================
+         12. EVENT LISTENERS & INITIALIZATION
+         ========================================================= */
+      function init() {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Sparky tap Easter egg
+        document.getElementById('sparkyContainer').addEventListener('click', (e) => {
+          const tips = DIVISIONS[state.division].stormTips;
+          const tip = tips[Math.floor(Math.random() * tips.length)];
+          sparkyReact(`Psst! ${tip}`, 'excited');
+          spawnCheerBubble('⚡ Spark!', e.clientX, e.clientY, '#F59E0B');
+        });
+
+        // Division Modal
+        document.getElementById('openDivisionModalBtn').addEventListener('click', () => {
+          renderDivisionOptions();
+          openModal('divisionModal');
+        });
+        document.getElementById('closeDivisionModalBtn').addEventListener('click', () => closeModal('divisionModal'));
+
+        // Tab 1: Idea Form
+        document.getElementById('newPromptTipBtn').addEventListener('click', updateStormPromptTip);
+        document.getElementById('ideaForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('ideaInput');
+          const text = input.value.trim();
+          if (!text) return;
+
+          state.ideas.unshift({
+            id: 'idea_' + Date.now(),
+            track: state.selectedTrack,
+            text,
+            rating: 'common',
+            piggybacks: []
+          });
+          state.stats.ideasAdded += 1;
+          input.value = '';
+          addPoints(5, '+5 Idea Spark! 💡', e);
+          burstConfetti(window.innerWidth / 2, 220, 18);
+          sparkyReact('BOOM! Awesome idea! Try tapping "Piggyback / Twist!" to level it up!', 'excited');
+          renderIdeas();
+        });
+
+        // Twist Modal
+        document.getElementById('closeTwistModalBtn').addEventListener('click', () => closeModal('twistModal'));
+        document.getElementById('rerollTwistBtn').addEventListener('click', rerollTwist);
+        document.getElementById('twistForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('twistInput');
+          const text = input.value.trim();
+          if (!text) return;
+          const idea = state.ideas.find((i) => i.id === currentTwistIdeaId);
+          if (idea) {
+            idea.piggybacks = idea.piggybacks || [];
+            idea.piggybacks.push({ twist: currentTwistPrompt, text });
+            idea.rating = 'creative';
+            state.stats.piggybacks += 1;
+            addPoints(5, '🌀 Piggyback +5!', e);
+            burstConfetti(window.innerWidth / 2, 200, 24);
+            sparkyReact('GENIUS piggyback! Chaining ideas together is a secret weapon of OM champs!', 'celebrating');
+            renderIdeas();
+          }
+          closeModal('twistModal');
+        });
+
+        // Tab 2: Spontaneous Sprint
+        document.querySelectorAll('.sprint-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sprintMode = btn.dataset.mode;
+            sprintPromptIdx = 0;
+            document.querySelectorAll('.sprint-mode-btn').forEach((b) => {
+              const active = b.dataset.mode === sprintMode;
+              b.className = active
+                ? 'sprint-mode-btn btn-pop px-3.5 py-2 rounded-2xl font-bold text-sm bg-sky-500 text-white shadow-[0_3px_0_#0369A1]'
+                : 'sprint-mode-btn btn-pop px-3.5 py-2 rounded-2xl font-bold text-sm bg-slate-100 text-slate-700 border-2 border-slate-200';
+            });
+            loadSprintPrompt();
+          });
+        });
+        document.getElementById('nextSprintPromptBtn').addEventListener('click', () => {
+          sprintPromptIdx++;
+          loadSprintPrompt();
+        });
+        document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
+        document.getElementById('timerSkipToGoBtn').addEventListener('click', () => {
+          timerPhase = 'go';
+          timeLeft = 180;
+          updateTimerUI();
+          sparkyReact('Skipped straight to GO TIME! Rapid-fire those ideas!', 'excited');
+        });
+        document.getElementById('timerResetBtn').addEventListener('click', resetSprintTimer);
+        document.getElementById('finishSprintBtn').addEventListener('click', finishSprint);
+        document.getElementById('closeDebriefBtn').addEventListener('click', resetSprintTimer);
+        document.getElementById('logCommonBtn').addEventListener('click', (e) => logSprintAnswer('common', e));
+        document.getElementById('logCreativeBtn').addEventListener('click', (e) => logSprintAnswer('creative', e));
+
+        // Tab 3: Scrap Lab
+        document.getElementById('spinScrapBtn').addEventListener('click', spinScrapLab);
+        document.getElementById('saveScrapToIdeaBtn').addEventListener('click', (e) => {
+          const text = `Upcycle Idea: Combine ${currentScrap.join(' + ')} — ${document.getElementById('scrapChallengeText').textContent}`;
+          state.ideas.unshift({
+            id: 'idea_' + Date.now(),
+            track: state.selectedTrack,
+            text,
+            rating: 'creative',
+            piggybacks: []
+          });
+          state.stats.ideasAdded += 1;
+          addPoints(5, '♻️ Saved to Wall! +5', e);
+          renderIdeas();
+          showToast('💡 Sent to Wild Idea Storm!');
+        });
+
+        // Tab 4: Team Role Spinner
+        document.getElementById('spinRoleBtn').addEventListener('click', spinTeamRole);
+
+        // Export Modal
+        document.getElementById('openExportBtn').addEventListener('click', () => {
+          document.getElementById('exportPreviewText').value = buildExportText();
+          openModal('exportModal');
+        });
+        document.getElementById('closeExportModalBtn').addEventListener('click', () => closeModal('exportModal'));
+        document.getElementById('copyExportBtn').addEventListener('click', () => {
+          const ta = document.getElementById('exportPreviewText');
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('📋 Copied Team Sheet to clipboard!');
+          } catch (err) {
+            showToast('Select and copy the text above!');
+          }
+        });
+        document.getElementById('downloadExportBtn').addEventListener('click', () => {
+          const blob = new Blob([buildExportText()], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'odyssey-spark-team-sheet.txt';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('⬇️ Downloaded Team Sheet!');
+        });
+
+        // Reset Modal
+        document.getElementById('openResetBtn').addEventListener('click', () => openModal('resetModal'));
+        document.getElementById('cancelResetBtn').addEventListener('click', () => closeModal('resetModal'));
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          const keepDiv = state.division;
+          state = JSON.parse(JSON.stringify(defaultState));
+          state.division = keepDiv;
+          state.onboarded = true;
+          saveState();
+          closeModal('resetModal');
+          updateHeaderAndMeter();
+          renderIdeas();
+          renderStyleBoosters();
+          renderHabits();
+          renderTrophies();
+          resetSprintTimer();
+          sparkyReact('Fresh canvas! Ready to brainstorm brand new Odyssey magic!', 'happy');
+          showToast('🔄 Session reset!');
+        });
+
+        // Initial Render
+        updateHeaderAndMeter();
+        renderTrackSelector();
+        updateStormPromptTip();
+        renderIdeas();
+        loadSprintPrompt();
+        updateTimerUI();
+        renderStyleBoosters();
+        renderHabits();
+        renderTrophies();
+        switchTab(state.activeTab || 'storm');
+
+        // Show onboarding division picker on first visit
+        if (!state.onboarded) {
+          renderDivisionOptions();
+          openModal('divisionModal');
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
   </script>
 </body>
 </html>
