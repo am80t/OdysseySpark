@@ -647,6 +647,8 @@
     }
     .app-toast.show { display: block; }
   </style>
+  <link rel="stylesheet" href="https://am80t.github.io/AppSuite/suite-theme.css" />
+  <script defer src="https://am80t.github.io/AppSuite/suite-shell.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -933,45 +935,6 @@
 
   <!-- Toast -->
   <div id="app-toast" class="app-toast no-print"></div>
-
-  <!-- Floating Bottom-Left Feedback Bubble -->
-  <button id="aw-fb-btn" type="button" class="fb-float no-print" onclick="openFeedbackModal()" title="Send feedback or a question">
-    <span>💬</span>
-    <span>Feedback</span>
-  </button>
-
-  <div id="aw-fb-modal" class="modal-backdrop no-print">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div>
-          <h3 style="margin:0; font-size:1.05rem;">Feedback &amp; Questions</h3>
-          <div style="font-size:0.78rem; color:var(--muted);">OdysseySpark • Opens your email app or copies text</div>
-        </div>
-        <button type="button" onclick="closeFeedbackModal()" style="background:none; border:none; font-size:1.1rem; cursor:pointer;" aria-label="Close">✕</button>
-      </div>
-      <div class="field-group">
-        <label for="aw-fb-type">Type</label>
-        <select id="aw-fb-type">
-          <option value="Feedback">💡 General Feedback / Suggestion</option>
-          <option value="Question">❓ Question</option>
-          <option value="Bug">🐛 Something isn't working</option>
-        </select>
-      </div>
-      <div class="field-group">
-        <label for="aw-fb-msg">Your message</label>
-        <textarea id="aw-fb-msg" rows="4" placeholder="Tell us what you liked, what confused you, or what you'd love to see..."></textarea>
-      </div>
-      <div class="field-group">
-        <label for="aw-fb-from">Your name or email (optional)</label>
-        <input id="aw-fb-from" type="text" placeholder="Optional — if you'd like a reply" />
-      </div>
-      <p id="aw-fb-status" style="display:none; font-size:0.8rem; font-weight:700; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:8px 10px; border-radius:10px;"></p>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-        <button type="button" class="btn btn-soft" onclick="copyFeedbackText()">Copy Text</button>
-        <button type="button" class="btn btn-secondary" onclick="submitFeedbackIssue()">Send Email →</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const STORAGE_KEY = 'odysseyspark_v3';
@@ -1723,47 +1686,6 @@
       el.classList.add('show');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-
-    function openFeedbackModal() { document.getElementById('aw-fb-modal').classList.add('show'); }
-    function closeFeedbackModal() { document.getElementById('aw-fb-modal').classList.remove('show'); }
-
-    function buildFeedbackPayload() {
-      const type = document.getElementById('aw-fb-type').value;
-      const msg = (document.getElementById('aw-fb-msg').value || '').trim();
-      const from = (document.getElementById('aw-fb-from').value || '').trim();
-      const title = `[${type}] OdysseySpark: ` + (msg ? msg.slice(0, 60).replace(/\s+/g, ' ') : 'User Feedback');
-      const bodyLines = ['**App:** OdysseySpark', `**Type:** ${type}`, from ? `**From:** ${from}` : null, '', msg || '(No message entered)'].filter(Boolean);
-      return { title, body: bodyLines.join('\n') };
-    }
-
-    function submitFeedbackIssue() {
-      const msg = (document.getElementById('aw-fb-msg').value || '').trim();
-      const st = document.getElementById('aw-fb-status');
-      if (!msg) { st.textContent = 'Please enter a short message first.'; st.style.display = 'block'; return; }
-      const { title, body } = buildFeedbackPayload();
-      const a = document.createElement('a');
-      a.href = `mailto:anirbanmaiti@yahoo.com?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-      a.target = '_top';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      st.textContent = 'Opening your email app—thank you!';
-      st.style.display = 'block';
-    }
-
-    function copyFeedbackText() {
-      const { title, body } = buildFeedbackPayload();
-      const txt = `${title}\n\n${body}`;
-      const st = document.getElementById('aw-fb-status');
-      const done = () => { st.textContent = 'Copied feedback text to clipboard!'; st.style.display = 'block'; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => {});
-      else {
-        const ta = document.createElement('textarea');
-        ta.value = txt; document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta); done();
-      }
     }
 
     function initUI() {
