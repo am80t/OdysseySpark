@@ -648,16 +648,6 @@
     .app-toast.show { display: block; }
   </style>
 </head>
-
-<script src="https://am80t.github.io/AppSuite/suite-shell.js" defer></script>  
-
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PHV7ZMNS"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>  
-  
 <body>
   <div class="app-shell">
     <!-- Hero Header with Sparky the Idea Bug -->
@@ -955,7 +945,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div>
           <h3 style="margin:0; font-size:1.05rem;">Feedback &amp; Questions</h3>
-          <div style="font-size:0.78rem; color:var(--muted);">OdysseySpark • Opens a pre-filled GitHub issue or copies text</div>
+          <div style="font-size:0.78rem; color:var(--muted);">OdysseySpark • Opens your email app or copies text</div>
         </div>
         <button type="button" onclick="closeFeedbackModal()" style="background:none; border:none; font-size:1.1rem; cursor:pointer;" aria-label="Close">✕</button>
       </div>
@@ -978,7 +968,7 @@
       <p id="aw-fb-status" style="display:none; font-size:0.8rem; font-weight:700; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:8px 10px; border-radius:10px;"></p>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
         <button type="button" class="btn btn-soft" onclick="copyFeedbackText()">Copy Text</button>
-        <button type="button" class="btn btn-secondary" onclick="submitFeedbackIssue()">Submit on GitHub →</button>
+        <button type="button" class="btn btn-secondary" onclick="submitFeedbackIssue()">Send Email →</button>
       </div>
     </div>
   </div>
@@ -1752,8 +1742,13 @@
       const st = document.getElementById('aw-fb-status');
       if (!msg) { st.textContent = 'Please enter a short message first.'; st.style.display = 'block'; return; }
       const { title, body } = buildFeedbackPayload();
-      window.open(`https://github.com/am80t/OdysseySpark/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
-      st.textContent = 'Opening GitHub to submit your feedback—thank you!';
+      const a = document.createElement('a');
+      a.href = `mailto:anirbanmaiti@yahoo.com?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      a.target = '_top';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      st.textContent = 'Opening your email app—thank you!';
       st.style.display = 'block';
     }
 
